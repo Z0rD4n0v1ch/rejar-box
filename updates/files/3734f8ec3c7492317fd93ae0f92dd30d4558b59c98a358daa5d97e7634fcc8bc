@@ -1,0 +1,78 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rejar Box · Сохранения</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:520px;padding:32px 20px;background:#101116;color:#f4f4f7;font:16px/1.5 system-ui,sans-serif}
+a,small{color:#c0fa55;font-weight:bold}h1{font-size:27px;margin:26px 0 12px}p{color:#c1c3ce}button{border:none;background:#c0fa55;color:#101116;font:700 16px system-ui;padding:15px;margin:6px 0;width:100%;border-radius:11px}
+section{margin:20px 0;background:#1d2029;border-radius:16px;padding:16px}#load,#cancel{background:#373944;color:white}#msg{color:#ffd592}
+</style><link rel="stylesheet" href="hub/fonts.css"><script src="hub/device.js"></script></head><body>
+<a href="./">‹ REJAR BOX</a><h1>Перенос сохранений</h1>
+<p>Сохрани прогресс и настройки в файл JSON. На другом устройстве выбери этот файл и проверь список игр перед заменой.</p>
+<section><small>НА ЭТОМ УСТРОЙСТВЕ</small><p id="present"></p>
+<button id="save">Экспортировать</button><button id="load">Выбрать файл</button>
+<input hidden id="file" type="file" accept=".json,application/json"></section>
+<section hidden id="check"><small>ИЗ ФАЙЛА</small><p id="summary"></p><p>Записи с совпадающими именами будут заменены. Перед этим сохрани текущий прогресс отдельным файлом.</p>
+<button id="apply">Подтвердить импорт</button><button id="cancel">Отмена</button></section>
+<p id="msg" role="status"></p>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const app=location.hostname==='appassets.androidplatform.net';
+const allowed=/^(hornet_(?:ach|alpha|bank|btn|campaign|diff|endless|hi(?:2|_m[012]|_d[012]_m(?:10|[0-9]))?|lang|snd|stats|tut|unlock|upg|v6|vib)|petlya_(?:ach|cfg|fin|lang|save|snd)|strazha_(?:cp1_(?:[1-9]|1[0-5])|cfg|hints|mus|prog|snd))$/;
+function current(){
+ const data={};
+ for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(allowed.test(k))data[k]=localStorage.getItem(k)}
+ return data;
+}
+function describe(data){
+ return [['hornet','Стальной шершень'],['petlya','Петля прилива'],['strazha','Ночная стража']].filter(([prefix])=>Object.keys(data).some(k=>k.startsWith(prefix+'_'))).map(row=>row[1]).join(' · ')||'Сохранений пока нет';
+}
+function refresh(){$('present').textContent=describe(current())}
+function backupText(){
+ const data=current();
+ return Object.keys(data).length?JSON.stringify({format:'RejarBox',version:1,data}):null;
+}
+let pending=null;
+function reset(){pending=null;$('check').hidden=true;$('msg').textContent=''}
+function preview(text){
+ reset();
+ try{
+  const parse=s=>JSON.parse(s,(k,v)=>{if(['__proto__','constructor','prototype'].includes(k))throw Error();return v});
+  const obj=parse(text),data=obj.data;
+  if(obj.format!=='RejarBox'||obj.version!==1||!data||Array.isArray(data)||typeof data!=='object'||!Object.keys(data).length)throw Error();
+  for(const [k,v] of Object.entries(data)){
+   if(!allowed.test(k)||typeof v!=='string')throw Error();
+   const a=parse(v);
+   if(k.startsWith('strazha_cp1_')&&(!a||k!=='strazha_cp1_'+a.n||!Number.isInteger(a.cp)||!a.stage?.cps?.[a.cp]||
+     ![a.time,a.elapsed,a.retries,a.alarms,a.counters].every(Number.isFinite)||!['e','i','cr','props'].every(key=>Array.isArray(a[key]))||!a.f||!a.td))throw Error();
+   if(k==='strazha_prog'&&(!a?.m||!a?.parts||typeof a.m!=='object'||typeof a.parts!=='object'))throw Error();
+   if(k==='petlya_save'&&(a?.v!==1||!a.f||!a.inv||typeof a.zone!=='string'||!Number.isInteger(a.st)))throw Error();
+   if(k==='petlya_ach'&&!Array.isArray(a))throw Error();
+   if(/^hornet_hi/.test(k)&&!Number.isFinite(a))throw Error();
+  }
+  pending=data;$('summary').textContent=describe(data);$('check').hidden=false;$('check').scrollIntoView();
+ }catch(e){$('msg').textContent='Файл не распознан. Выбери экспорт Rejar Box.'}
+}
+function previewFile(base64){preview(new TextDecoder().decode(Uint8Array.from(atob(base64),c=>c.charCodeAt(0))))}
+$('cancel').onclick=reset;
+$('apply').onclick=()=>{
+ if(!pending)return;
+ const before=current();
+ try{
+  for(const [k,v] of Object.entries(pending))localStorage.setItem(k,v);
+  refresh();reset();$('msg').textContent='Готово. Вернись в библиотеку, чтобы увидеть прогресс.';
+ }catch(e){
+  for(const k in pending)localStorage.removeItem(k);
+  for(const [k,v] of Object.entries(before))localStorage.setItem(k,v);
+  reset();$('msg').textContent='Не удалось записать данные. Проверь свободное место.';
+ }
+};
+$('save').onclick=()=>{
+ const text=backupText();if(!text){$('msg').textContent='На этом адресе пока нет сохранений.';return}
+ if(app){location.href='/export';return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download='RejarBox.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+$('load').onclick=()=>{reset();if(app)location.href='/import';else $('file').click()};
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size<=2097152)preview(await f.text());else $('msg').textContent='Файл больше 2 МБ.';$('file').value=''};
+refresh();
+</script></body></html>

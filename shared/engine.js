@@ -175,7 +175,7 @@
         '<button class="rejar-key" data-a="left" aria-label="Влево">◀</button><div></div><button class="rejar-key" data-a="right" aria-label="Вправо">▶</button>' +
         '<div data-a="down left"></div><button class="rejar-key" data-a="down" aria-label="Вниз">▼</button><div data-a="down right"></div>' +
       '</div>' +
-      '<button class="rejar-key rejar-back" data-a="back">Меню</button>' +
+      '<button class="rejar-key rejar-back" data-a="back">В Rejar Box</button>' +
       '<div class="rejar-ab">' +
         '<button class="rejar-key" data-a="alt">B</button>' +
         '<button class="rejar-key" data-a="fire">A</button>' +

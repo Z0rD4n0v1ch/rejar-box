@@ -1,0 +1,8 @@
+<resources>
+  <style name="GameBase" parent="@android:style/Theme.Material.NoActionBar">
+    <item name="android:windowBackground">#101116</item>
+    <item name="android:colorAccent">#C0FA55</item>
+    <item name="android:windowNoTitle">true</item>
+  </style>
+  <style name="GameTheme" parent="GameBase"/>
+</resources>

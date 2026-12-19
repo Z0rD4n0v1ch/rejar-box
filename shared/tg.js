@@ -98,7 +98,7 @@
   const SYNC = ['hornet_', 'petlya_', 'strazha_'];
   const CS = at('6.9') && W.CloudStorage;
   if (!CS) return;
-  const ok = (k) => SYNC.some((p) => k.startsWith(p)) && /^[A-Za-z0-9_-]{1,128}$/.test(k);
+  const ok = (k) => !k.startsWith('strazha_cp1_') && SYNC.some((p) => k.startsWith(p)) && /^[A-Za-z0-9_-]{1,128}$/.test(k);
   const parse = (v) => { try { return JSON.parse(v); } catch (e) { return v; } };
   const merge = (local, cloud) => {
     if (local == null) return cloud;

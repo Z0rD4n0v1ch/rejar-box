@@ -1,7 +1,17 @@
 // Rejar Box — офлайн-кэш меню. Всегда сначала сеть (no-cache), кэш — только без интернета.
 // Игры кэшируют себя сами своими sw.js в своих папках. При изменении меню меняй VERSION.
-const VERSION='rejarbox-v40';
-const FILES=['./','./index.html','./games/list.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./games/shershen/cover.png','./shared/tg.js'];
+const VERSION='rejarbox-v49';
+const FILES=['./','./index.html','./games/list.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./games/shershen/cover.png','./games/petlya/cover.png','./games/strazha/cover.png','./shared/tg.js',
+  './hub/city.png',
+  './hub/heli.png',
+  './hub/island.png',
+  './hub/manrope-cyrillic-600-normal.woff2',
+  './hub/manrope-latin-600-normal.woff2',
+  './hub/menu.css',
+  './hub/port.png',
+  './hub/russo-one-cyrillic-400-normal.woff2',
+  './hub/russo-one-latin-400-normal.woff2',
+  './games/strazha/art/act3.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('rejarbox-')&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{

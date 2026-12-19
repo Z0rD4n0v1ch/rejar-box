@@ -14,7 +14,7 @@
 window.REJAR_GAMES = [
   {
     id: 'shershen',
-    title: 'Борт 11',
+    title: 'Стальной шершень',
     note: 'Вертолёт против станции в городе, бронепоезда, корабля-базы, ракеты на острове, ночного комплекса, поезда с бомбой и подземной ракетной базы, сопровождение колонны в джунглях, а пешком — штурм штаба, порта и захват генерала. Одиннадцать миссий, три сложности, звания и финал кампании.',
     tags: ['Шутер', '11 миссий', 'Телефон и ПК'],
     cover: 'games/shershen/cover.png',
@@ -36,13 +36,14 @@ window.REJAR_GAMES = [
     path: 'games/shershen/',
     color: '#4d6130', colorHi: '#73884a', colorDk: '#2c3a1e',
     progress: function (get) {
-      let done = 0, best = 0;
+      let done = 0, best = 0; const cleared = [];
+      const old = [get('hornet_hi_m0', 0), get('hornet_hi_m1', get('hornet_hi', 0)), get('hornet_hi_m2', get('hornet_hi2', 0))];
       for (let m = 0; m < 11; m++) {
         let any = false;
-        for (let d = 0; d < 3; d++) { const v = +get('hornet_hi_d' + d + '_m' + m, 0) || 0; if (v > 0) any = true; best = Math.max(best, v); }
-        if (any) done++;
+        for (let d = 0; d < 3; d++) { const v = +get('hornet_hi_d' + d + '_m' + m, d === 1 ? old[m] || 0 : 0) || 0; if (v > 0) any = true; best = Math.max(best, v); }
+        cleared.push(any); if (any) done++;
       }
-      return { label: 'Пройдено миссий', done: done, total: 11, best: best };
+      return { label: 'Пройдено миссий', done: done, cleared: cleared, total: 11, best: best };
     }
   },
   {
@@ -74,8 +75,8 @@ window.REJAR_GAMES = [
   {
     id: 'strazha',
     title: 'Ночная стража',
-    note: 'Петербург, 1905–1917. Отец Ильи Сомова погибает у Нарвских ворот, и Илья выслеживает тайный кружок «Циферблат» по крышам города через три революции. Ранняя версия: готова 1 миссия из 15.',
-    tags: ['Платформер', 'Скрытность', 'Ранняя версия', 'Телефон и ПК'],
+    note: 'Петербург, 1905–1917. Отец Ильи Сомова погибает у Нарвских ворот, и Илья выслеживает тайный кружок «Циферблат» по крышам города через три революции. Три акта, 15 миссий. Февральский выбор меняет события октября.',
+    tags: ['Платформер', 'Скрытность', '15 миссий', 'Телефон и ПК'],
     cover: 'games/strazha/cover.png',
     origin: { title: "Assassin's Creed (серия для телефонов)", by: 'Gameloft', year: '2008–2012', platform: 'Java (J2ME)' },
     kept: [
@@ -93,8 +94,8 @@ window.REJAR_GAMES = [
     path: 'games/strazha/',
     color: '#5a2a26', colorHi: '#8a4a3e', colorDk: '#2e1614',
     progress: function (get) {
-      const s = get('strazha_prog', null); const m = s && s.m ? Object.keys(s.m).length : 0;
-      return { label: 'Пройдено миссий', done: m, total: 15, best: 0 };
+      const s = get('strazha_prog', null); const cleared = Array.from({length: 15}, (_, i) => !!(s && s.m && s.m[i+1])); const m = cleared.filter(Boolean).length;
+      return { label: 'Пройдено миссий', done: m, cleared: cleared, total: 15, best: 0 };
     }
   },
   {

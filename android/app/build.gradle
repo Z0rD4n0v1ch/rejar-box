@@ -1,0 +1,33 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+android {
+    namespace 'xyz.z0rdan.rejarbox'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'xyz.z0rdan.rejarbox'
+        minSdk 26
+        targetSdk 35
+        versionCode 7
+        versionName '1.2.2'
+    }
+    if (System.getenv('REJAR_STORE')) {
+        signingConfigs {
+            stable {
+                storeFile file(System.getenv('REJAR_STORE'))
+                storeType 'PKCS12'
+                storePassword System.getenv('REJAR_KEY_PASS')
+                keyAlias 'rejarbox'
+                keyPassword System.getenv('REJAR_KEY_PASS')
+            }
+        }
+        buildTypes.release.signingConfig = signingConfigs.stable
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    androidResources { noCompress += ['mp3', 'woff2'] }
+}

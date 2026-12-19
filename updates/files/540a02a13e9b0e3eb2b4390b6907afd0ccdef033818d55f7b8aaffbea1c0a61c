@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101116">
+  <title>Rejar Box</title>
+  <meta name="description" content="Rejar Box — бесплатные ремейки старых Java-игр для телефона, со своей графикой и музыкой.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  
+  
+  <style>.in-tg #install{display:none!important}</style>
+  <link rel="stylesheet" href="hub/menu.css">
+<link rel="stylesheet" href="hub/fonts.css"><script src="hub/device.js"></script></head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 42 32" aria-hidden="true"><path fill="#c0fa55" d="M7 3h28v4h4v8h3v13h-4v3h-7v-4h-4v-4H15v4h-4v4H4v-3H0V15h3V7h4Z"/><path fill="#101116" d="M10 9h4v4h4v4h-4v4h-4v-4H6v-4h4zm16 6h4v4h-4zm5-5h4v4h-4z"/></svg>REJAR<span>BOX</span></div>
+    <nav aria-label="Разделы"><button id="libraryBtn" aria-pressed="true" data-icon="grid">Библиотека</button><button id="trophyBtn" aria-pressed="false" data-icon="cup">Достижения</button></nav>
+    <div class="tools">
+      <button class="tool" id="install" title="Установить" hidden>Установить</button>
+      <a class="tool" href="transfer.html" title="Перенос сохранений" aria-label="Перенос сохранений"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v13m-4-4 4 4 4-4M18 20V7m-4 4 4-4 4 4"/></svg></a><button class="tool" id="sound"></button>
+      <button class="tool" id="aboutBtn" title="О проекте" aria-label="О проекте" data-icon="info"></button>
+    </div>
+  </header>
+  <main>
+    <div class="net" id="net" role="status"></div>
+    <div id="library">
+      <section class="hero" aria-label="Выбранная игра">
+        <div id="detail" aria-live="polite"></div>
+        <div class="controls"><div id="counter" class="counter"></div><div class="arrows">
+          <button id="prev" data-icon="prev" aria-label="Предыдущая игра"></button>
+          <button id="next" data-icon="next" aria-label="Следующая игра"></button>
+        </div></div>
+      </section>
+      <div class="sectionTitle"><h2>Картриджи</h2><a href="/updates" style="color:#c0fa55;text-decoration:none;font-size:14px">↻ Обновления</a><span id="shelfCount" hidden></span></div>
+      <section id="shelves" aria-label="Картриджи"></section>
+    </div>
+    <section id="trophies" hidden>
+      <div class="sectionTitle"><h2>Достижения</h2><span id="earned"></span></div>
+      <div class="awards"></div>
+    </section>
+  </main>
+  <footer><span>REJAR BOX &nbsp; / &nbsp; JAVA COLLECTION</span><span class="keys"><kbd>←</kbd> <kbd>→</kbd> Выбор &nbsp; <kbd>Enter</kbd> Играть &nbsp; <kbd>1–9</kbd> Быстрый запуск</span></footer>
+  <dialog id="gameInfo"><div id="infoBody"></div><form method="dialog"><button class="play">Закрыть</button></form></dialog>
+  <dialog id="about">
+    <h2>О проекте</h2>
+    <p>Rejar Box — коллекция ремейков игр, в которые играли на кнопочных телефонах в 2000-х. Каждая игра собрана заново и работает прямо в браузере — на телефоне и на компьютере.</p>
+    <p><a href="/updates">Обновления</a></p><p><a href="transfer.html">Перенос сохранений</a></p><h3>Правила</h3>
+    <ul>
+      <li>Код, графика, музыка и названия — свои.</li>
+      <li>Старые игры служат только образцом: как играется, какие были уровни. Их файлы в проект не попадают.</li>
+      <li>Всё бесплатно и без рекламы.</li>
+      <li>У каждой игры указано, по мотивам какой игры она сделана и чем от неё отличается («Оригинал и отличия» под описанием). Ремейки фанатские и не связаны с авторами оригиналов.</li>
+    </ul>
+    <h3>Как играть</h3>
+    <ul>
+      <li>Выбери картридж или смахни обложку в сторону, затем нажми «Играть». Кнопка с книгой открывает описание игры.</li>
+      <li>Телефон — экранные кнопки, компьютер — клавиатура (стрелки, пробел; есть и раскладка «как на кнопочном телефоне»).</li>
+      <li>Все игры входят в приложение. Системная кнопка «Назад» возвращает в библиотеку после подтверждения.</li>
+    </ul>
+    <h3>Достижения</h3><p>Награды рассчитываются по сохранениям трёх игр. Если удалить прогресс, связанные с ним награды могут снова закрыться.</p>
+    <h3>Исходный код</h3>
+    <p><a href="https://github.com/Z0rD4n0v1ch/rejar-box" target="_blank" rel="noopener">github.com/Z0rD4n0v1ch/rejar-box</a></p>
+    <form method="dialog"><button class="play close">Закрыть</button></form>
+  </dialog>
+
+  <script src="games/list.js"></script>
+  <script>
+  (function () {
+    'use strict';
+    const games = (window.REJAR_GAMES || []).filter((g) => !g.hidden);
+    const shelves = document.getElementById('shelves'), detail = document.getElementById('detail');
+    const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const hrefOf = (g) => g.path || ('games/' + g.id + '/');
+    const store = {
+      get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+      set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+    };
+    let sel=store.get('rejar:menuSel',0);
+    if(!Number.isInteger(sel)||sel<0||sel>=games.length)sel=0;
+
+    /* ---------- звук меню: короткий чиптюн, включается после первого касания ---------- */
+    const AU = { ctx: null, on: !store.get('rejar:muted', false), step: 0, next: 0 };
+    const soundBtn = document.getElementById('sound');
+    const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
+    function auInit() {
+      if (AU.ctx) { if (AU.ctx.state === 'suspended' && !document.hidden) AU.ctx.resume(); return; }
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      try { AU.ctx = new AC(); } catch (e) { return; }
+      AU.master = AU.ctx.createGain(); AU.master.gain.value = AU.on ? 0.5 : 0; AU.master.connect(AU.ctx.destination);
+      AU.next = AU.ctx.currentTime + 0.1; setInterval(tickMusic, 40);
+    }
+    function tone(type, m, t, len, vol) {
+      const c = AU.ctx, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(hz(m), t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + len + 0.02);
+    }
+    const LEAD = [69, 0, 72, 0, 76, 0, 74, 72, 71, 0, 67, 0, 69, 0, 0, 0, 65, 0, 69, 0, 72, 0, 71, 69, 68, 0, 64, 0, 69, 0, 0, 0];
+    const BASS = [45, 45, 41, 41, 43, 43, 40, 40];
+    function tickMusic() {
+      const c = AU.ctx; if (!c || c.state !== 'running' || !AU.on || document.hidden) return;
+      const sd = 60 / 96 / 2;
+      if (AU.next < c.currentTime) AU.next = c.currentTime + 0.05;
+      while (AU.next < c.currentTime + 0.15) {
+        const s = AU.step % 32, t = AU.next;
+        if (LEAD[s]) tone('square', LEAD[s], t, sd * 1.6, 0.035);
+        if (s % 4 === 0) tone('triangle', BASS[(s / 4) | 0], t, sd * 3.6, 0.12);
+        AU.next += sd; AU.step++;
+      }
+    }
+    function blip() { if (AU.ctx && AU.on) tone('square', 84, AU.ctx.currentTime, 0.05, 0.06); }
+    function jingle() { if (!AU.ctx || !AU.on) return; const t = AU.ctx.currentTime; [72, 76, 79, 84].forEach((m, i) => tone('square', m, t + i * 0.07, 0.12, 0.07)); }
+    const icons={
+      grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+      cup:'M6 3h12v6a6 6 0 01-12 0z M6 5H2v2q0 5 5 5 M18 5h4v2q0 5-5 5 M12 15v5 M7 21h10',
+      info:'M22 12a10 10 0 11-20 0 10 10 0 0120 0 M12 11v6 M12 7v.3',
+      sound:'M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q6 7 0 14',
+      mute:'M3 9h4l5-5v16l-5-5H3z M16 9l6 6 M16 15l6-6',
+      prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',play:'M6 3v18l15-9z',
+      lock:'M5 10h14v11H5z M8 10V7a4 4 0 018 0v3 M12 15v2',
+      book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15'
+    };
+    const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(k==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
+    const el=id=>document.getElementById(id);
+    document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+    function renderSound(){
+      soundBtn.innerHTML=icon(AU.on?'sound':'mute');
+      soundBtn.title=AU.on?'Выключить музыку':'Включить музыку';
+      soundBtn.setAttribute('aria-label',soundBtn.title);
+    }
+    soundBtn.addEventListener('click', () => {
+      AU.on = !AU.on; store.set('rejar:muted', !AU.on); auInit();
+      if (AU.master) AU.master.gain.setTargetAtTime(AU.on ? 0.5 : 0, AU.ctx.currentTime, 0.03);
+      if (AU.on) blip(); renderSound();
+    });
+    renderSound();
+    addEventListener('pointerdown', auInit, { passive: true }); addEventListener('keydown', auInit);
+    document.addEventListener('visibilitychange', () => { if (AU.ctx) { if (document.hidden) AU.ctx.suspend(); else AU.ctx.resume(); } });
+
+    /* ---------- прогресс: необязательное поле progress(get) в games/list.js ---------- */
+    function progressOf(g) { try { return g.progress ? g.progress(store.get) : null; } catch (e) { return null; } }
+
+    const blurbs={
+      shershen:['Шутер · 11 миссий','Поднимай вертолёт в воздух, прикрывай колонну и штурмуй базы с земли.'],
+      petlya:['Приключение · 3 концовки','Паром затонул. Часы встали на 17:42. Раскрой тайну острова, где пересеклись две эпохи.'],
+      strazha:['Платформер · 15 миссий','Пройди по крышам Петербурга и раскрой тайну «Циферблата» в трёх актах.']
+    };
+    const num=n=>String(n).padStart(2,'0');
+    function scene(g){
+      const art={petlya:'hub/island.png',strazha:'games/strazha/art/act3.jpg'}[g.id]||g.cover;
+      if(g.id==='shershen')return '<span class="scene sky" aria-hidden="true"><span class="sun"></span><span class="clouds"></span><span class="city"></span><span class="port"></span><span class="heli"><img src="hub/heli.png" alt=""><span class="rotor"></span></span></span>';
+      return '<span class="scene '+esc(g.id)+'" aria-hidden="true">'+(art?'<img alt="" src="'+esc(art)+'">':'')+'</span>';
+    }
+    function bar(p){
+      if(!p||!p.total)return '';
+      const segments=Array.from({length:p.total},(_,k)=>'<i class="'+((p.cleared?p.cleared[k]:k<p.done)?'on':'')+'"></i>').join('');
+      return '<span class="row2"><span>'+esc(p.label)+'</span><b>'+p.done+' / '+p.total+'</b></span><span class="bar '+(p.total>20?'many':'')+'">'+segments+'</span>';
+    }
+    function awards(){
+      const progress=Object.fromEntries(games.map(g=>[g.id,progressOf(g)?.done||0]));
+      const a=progress.shershen||0,b=progress.petlya||0,c=progress.strazha||0;
+      const endings=store.get('petlya_ach',[]);
+      const count=['endA','endB','endC'].filter(id=>Array.isArray(endings)&&endings.includes(id)).length;
+      const all=[a,b,c].filter(Boolean).length;
+      const rows=[
+        ['Первый шаг','Пройти миссию или этап в любой игре',Math.min(1,all),1],
+        ['Три мира','Получить прогресс во всех трёх играх',all,3],
+        ['На высоте','Стальной шершень · пройти пять миссий',a,5],
+        ['Командир','Стальной шершень · пройти все миссии',a,11],
+        ['Островитянин','Петля прилива · пройти 20 этапов',b,20],
+        ['За пределами времени','Петля прилива · увидеть три концовки',count,3],
+        ['По крышам','Ночная стража · пройти пять миссий',c,5],
+        ['Хранитель города','Ночная стража · пройти все миссии',c,15],
+        ['Вся коллекция','Завершить все три кампании',Number(a===11)+Number(b===76||count>0)+Number(c===15),3]
+      ];
+      el('earned').textContent='Открыто '+rows.filter(r=>r[2]>=r[3]).length+' / '+rows.length;
+      document.querySelector('.awards').innerHTML=rows.map(([name,desc,val,target])=>{
+        const won=val>=target;
+        return '<article class="award '+(won?'earned':'')+'">'+icon(won?'cup':'lock')+'<div><small>'+(won?'Получено':val+' / '+target)+'</small><h3>'+name+'</h3><p>'+desc+'</p></div></article>';
+      }).join('');
+    }
+    function tab(trophy){
+      el('library').hidden=trophy;el('trophies').hidden=!trophy;
+      el('libraryBtn').setAttribute('aria-pressed',!trophy);el('trophyBtn').setAttribute('aria-pressed',trophy);
+      if(trophy)awards();
+    }
+    el('libraryBtn').onclick=()=>tab(false);el('trophyBtn').onclick=()=>tab(true);
+    let carts=[];
+    function render(){
+      shelves.replaceChildren();
+      if(!games.length){el('library').textContent='Библиотека пока пуста';return;}
+      el('shelfCount').textContent='В коллекции · '+num(games.length);
+      carts=games.map((g,i)=>{
+        const btn=document.createElement('button'),p=progressOf(g);
+        btn.className='cart';btn.setAttribute('aria-label',g.title+(p?', '+p.label+' '+p.done+' из '+p.total:''));
+        btn.innerHTML='<span class="ridges"><span class="serial">RB–'+num(i+1)+'</span></span><span class="label">'+scene(g)+'<strong>'+esc(g.title)+'</strong></span>'+bar(p);
+        btn.onclick=()=>i===sel?launch(i):select(i,true);
+        shelves.append(btn);return btn;
+      });
+      select(sel,false);awards();
+    }
+    function select(i,sound){
+      if(!games.length)return;
+      sel=(i+games.length)%games.length;store.set('rejar:menuSel',sel);
+      carts.forEach((b,k)=>b.setAttribute('aria-pressed',k===sel));
+      const g=games[sel],p=progressOf(g),[genre,desc]=blurbs[g.id]||[(g.tags||[]).join(' · '),g.note];
+      el('counter').innerHTML='<b>'+num(sel+1)+'</b><i></i>'+num(games.length);
+      detail.innerHTML=scene(g)+'<div class="copy"><div class="meta">'+esc(genre)+'</div><h1>'+esc(g.title)+'</h1><p>'+esc(desc)+'</p><div class="actions"><a class="play" id="playBtn" href="'+esc(hrefOf(g))+'">'+icon('play')+(p&&p.done?'Продолжить':'Играть')+'</a><button class="more" title="Об игре" aria-label="Об игре">'+icon('book')+'</button></div></div>';
+      el('playBtn').onclick=e=>{e.preventDefault();launch(sel)};
+      detail.querySelector('.more').onclick=()=>{
+        el('infoBody').innerHTML='<h2>'+esc(g.title)+'</h2><p>'+esc(g.note)+'</p>'+bar(p)+(p?.best?'<p>Лучший счёт · '+p.best.toLocaleString('ru-RU')+'</p>':'')+originOf(g);
+        el('gameInfo').showModal();
+      };
+      if(sound)blip();
+    }
+    el('prev').onclick=()=>select(sel-1,true);el('next').onclick=()=>select(sel+1,true);
+    let swipe=null;
+    const hero=document.querySelector('.hero');
+    hero.addEventListener('pointerdown',e=>{
+      if(!e.target.closest('button,a')&&e.isPrimary){swipe=[e.clientX,e.clientY];hero.setPointerCapture(e.pointerId);}
+    });
+    hero.onpointercancel=()=>swipe=null;
+    hero.onpointerup=e=>{
+      if(!swipe||!e.isPrimary)return;
+      const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;
+      if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)select(sel-Math.sign(dx),true);
+    };
+    function originOf(g) {
+      const o = g.origin; if (!o) return '';
+      const li = (a) => a && a.length ? '<ul>' + a.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
+      return '<details class="origin"><summary>Оригинал и отличия</summary>' +
+        '<div class="src">По мотивам: <b>' + esc(o.title) + '</b>' + [o.by, o.year, o.platform].filter(Boolean).map((x) => ' · ' + esc(String(x))).join('') + '</div>' +
+        (g.kept && g.kept.length ? '<h4>Что взято из оригинала</h4>' + li(g.kept) : '') +
+        (g.changed && g.changed.length ? '<h4>Что в ремейке по-своему</h4>' + li(g.changed) : '') +
+        '<div class="note">«' + esc(g.title) + '» — фанатский ремейк. Он не связан с авторами и правообладателями оригинала; их названия упомянуты только как источник идеи.</div></details>';
+    }
+    let launching=false;
+    async function launch(i) {
+      if(!games[i]||launching)return;
+      launching=true;
+      const path=hrefOf(games[i]);
+      if(false&&'caches' in window){
+        try {
+          if(!await caches.match(path)&&!await caches.match(path+'index.html')){
+            launching=false;
+            el('net').textContent='Для первого запуска игры «'+games[i].title+'» подключись к интернету.';
+            return;
+          }
+        } catch(e) { /* Если кэш закрыт, навигацию обработает браузер. */ }
+      }
+      if(sel!==i)select(i,false);
+      carts[i].classList.add('loading');
+      jingle();
+      setTimeout(()=>{location.href=path},matchMedia('(prefers-reduced-motion: reduce)').matches?0:260);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (launching||document.querySelector('dialog[open]')||el('library').hidden||e.altKey||e.ctrlKey||e.metaKey) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select(sel + 1, true); carts[sel] && carts[sel].focus(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select(sel - 1, true); carts[sel] && carts[sel].focus(); }
+      else if (e.key === 'Enter' && document.activeElement && (document.activeElement===document.body||document.activeElement.classList.contains('cart'))) { e.preventDefault(); launch(document.activeElement===document.body?sel:carts.indexOf(document.activeElement)); }
+      else if (/^[1-9]$/.test(e.key) && games[+e.key - 1]) launch(+e.key - 1);
+    });
+    addEventListener('storage',e=>{if(!e.key||/^(petlya_|strazha_|hornet_)/.test(e.key))render()});
+    addEventListener('pageshow', (e) => { launching=false; if (e.persisted) render(); }); // вернулся из игры — обновить прогресс
+    render();
+
+    /* ---------- о проекте ---------- */
+    const about = document.getElementById('about');
+    document.getElementById('aboutBtn').addEventListener('click', () => { blip(); if (about.showModal) about.showModal(); else about.setAttribute('open', ''); });
+
+    /* ---------- установка и офлайн ---------- */
+    const inst = document.getElementById('install'), net = document.getElementById('net');
+    let ev = null;
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; inst.hidden = false; });
+    inst.addEventListener('click', async () => { if (!ev) return; ev.prompt(); try { await ev.userChoice; } catch (e) {} ev = null; inst.hidden = true; });
+    addEventListener('appinstalled', () => { inst.hidden = true; });
+    function netState() { net.textContent = true ? '' : 'Нет сети. Доступны ранее загруженные игры.'; net.className = 'net' + (true ? '' : ' off'); }
+    addEventListener('online', netState); addEventListener('offline', netState); netState();
+    if (false && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  })();
+  </script>
+</body>
+</html>

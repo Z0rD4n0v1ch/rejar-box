@@ -7,13 +7,54 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#12150F",
-  "theme_color": "#12150F",
+  "background_color": "#101116",
+  "theme_color": "#101116",
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
   ],
   "shortcuts": [
-    {"name": "Борт 11", "url": "games/shershen/", "icons": [{"src": "games/shershen/icon-192.png", "sizes": "192x192"}]}
+    {
+      "name": "Стальной шершень",
+      "url": "games/shershen/",
+      "icons": [
+        {
+          "src": "games/shershen/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Петля прилива",
+      "url": "games/petlya/",
+      "icons": [
+        {
+          "src": "games/petlya/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Ночная стража",
+      "url": "games/strazha/",
+      "icons": [
+        {
+          "src": "games/strazha/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
   ]
 }

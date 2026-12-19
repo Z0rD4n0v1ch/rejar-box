@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#12150F">
+  <meta name="theme-color" content="#101116">
   <title>Rejar Box</title>
   <meta name="description" content="Rejar Box — бесплатные ремейки старых Java-игр для телефона, со своей графикой и музыкой.">
   <link rel="manifest" href="manifest.webmanifest">
@@ -13,124 +13,38 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="shared/tg.js"></script>
   <style>.in-tg #install{display:none!important}</style>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Russo+One&family=PT+Mono&display=swap" rel="stylesheet">
-  <style>
-    /* Полка картриджей: тёмная мастерская, деревянные полки, игры — пиксельные картриджи */
-    :root {
-      --bg: #12150F; --card: #1A1F17; --line: #3A4A28; --text: #D4CDB6; --green: #8FBF5A; --dim: #6E7A5E;
-      --yellow: #E8B33A; --yellow-ink: #1A1A10; --wood: #6b4a2b; --wood-hi: #8d6a42; --wood-dk: #3d2a18;
-      --disp: "Russo One", "Arial Black", sans-serif; --mono: "PT Mono", "Courier New", monospace;
-      color-scheme: dark;
-    }
-    *, *::before, *::after { box-sizing: border-box; }
-    html, body { margin: 0; min-height: 100%; }
-    body {
-      background: repeating-linear-gradient(90deg, rgba(255,255,255,.018) 0 2px, transparent 2px 48px), var(--bg);
-      color: var(--text); font: 15px/1.6 var(--mono);
-      padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-    }
-    .wrap { max-width: 760px; margin: 0 auto; padding: max(28px, env(safe-area-inset-top, 0px)) 0 40px; }
-    header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-    h1 { margin: 0; font: 400 clamp(40px, 10vw, 62px)/1 var(--disp); color: var(--yellow); letter-spacing: .02em; text-shadow: 3px 3px 0 #5a3a10; }
-    .lead { max-width: 40em; margin: 12px 0 0; color: var(--green); }
-    .tools { display: flex; gap: 8px; flex-wrap: wrap; }
-    .tool { font: 400 13px var(--disp); color: var(--text); background: var(--card); border: 1px solid var(--line); padding: 7px 11px; cursor: pointer; letter-spacing: .03em; }
-    .tool:hover, .tool:focus-visible { border-color: var(--yellow); outline: none; }
-    .tool.accent { background: var(--yellow); color: var(--yellow-ink); border-color: var(--yellow); }
-    .tool[hidden] { display: none; }
-    .net { font-size: 12px; color: var(--dim); text-transform: uppercase; letter-spacing: .05em; margin-top: 8px; min-height: 1.2em; }
-    .net.off { color: #ffb36b; }
-
-    .shelves { margin-top: 26px; }
-    .shelf { position: relative; padding: 18px 10px 0; }
-    .row { display: flex; gap: 12px; align-items: flex-end; position: relative; z-index: 1; }
-    .plank { height: 16px; margin: 0 -6px; background: linear-gradient(var(--wood-hi) 0 3px, var(--wood) 3px 11px, var(--wood-dk) 11px 16px); box-shadow: 0 6px 0 rgba(0,0,0,.35); position: relative; }
-    .plank::before, .plank::after { content: ""; position: absolute; top: 16px; width: 10px; height: 14px; background: var(--wood-dk); }
-    .plank::before { left: 14px; } .plank::after { right: 14px; }
-
-    .cart { --c: #4d6130; --c-hi: #73884a; --c-dk: #2c3a1e; flex: 0 0 auto; width: var(--cw, 120px); aspect-ratio: 4 / 5;
-      position: relative; cursor: pointer; border: 0; padding: 0; background: none; color: inherit; font: inherit; transition: transform .12s steps(3); }
-    .cart .body { position: absolute; inset: 0; background: var(--c);
-      clip-path: polygon(0 8%, 8% 8%, 8% 0, 92% 0, 92% 8%, 100% 8%, 100% 100%, 0 100%);
-      box-shadow: inset 4px 0 0 var(--c-hi), inset -4px 0 0 var(--c-dk), inset 0 -6px 0 var(--c-dk); }
-    .cart .ridges { position: absolute; left: 14%; right: 14%; top: 4%; height: 6%; background: repeating-linear-gradient(90deg, var(--c-dk) 0 3px, transparent 3px 7px); }
-    .cart .label { position: absolute; left: 10%; right: 10%; top: 14%; bottom: 22%; background: #e8e2c8; border: 3px solid #14160f; display: grid; grid-template-rows: 1fr auto; overflow: hidden; }
-    .cart .art { display: grid; place-items: center; background: #1b2414; overflow: hidden; }
-    .cart .art img { width: 92%; height: auto; image-rendering: pixelated; }
-    .cart .art .letter { font: 400 34px var(--disp); color: var(--c-hi); }
-    .cart .name { font: 400 9px/1.12 var(--disp); color: #14160f; padding: 3px 3px 4px; text-align: center; overflow: hidden; text-transform: uppercase; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: calc(2.24em + 7px); }
-    .cart .grip { position: absolute; left: 30%; right: 30%; bottom: 7%; height: 5%; background: repeating-linear-gradient(90deg, var(--c-dk) 0 4px, var(--c-hi) 4px 6px); }
-    .cart .led { position: absolute; right: 12%; bottom: 8%; width: 6px; height: 6px; background: #2b2f24; }
-    .cart.done .led { background: #9fe07a; }
-    .cart:hover { transform: translateY(-4px); }
-    .cart.sel { transform: translateY(-12px); }
-    .cart.sel .body { filter: brightness(1.12); }
-    .cart.sel::after { content: ""; position: absolute; left: 8%; right: 8%; bottom: -14px; height: 4px; background: rgba(0,0,0,.4); }
-    .cart:focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; }
-    .cart.empty { cursor: default; opacity: .38; }
-    .cart.empty .label { background: #2a2f24; border-color: #1a1e15; }
-    .cart.empty .name { color: #8a907a; }
-    .cart.empty:hover { transform: none; }
-
-    .detail { margin-top: 34px; background: var(--card); border: 1px solid var(--line); display: grid; grid-template-columns: 170px 1fr; gap: 20px; padding: 20px; align-items: start; }
-    .detail .cover { background: #1b2414; border: 3px solid #14160f; aspect-ratio: 4/3; display: grid; place-items: center; }
-    .detail .cover img { width: 92%; image-rendering: pixelated; }
-    .detail h2 { margin: 0 0 6px; font: 400 26px/1.15 var(--disp); color: #EFE9D6; }
-    .detail p { margin: 0 0 10px; font-size: 14px; }
-    .tags { font-size: 12px; color: var(--green); text-transform: uppercase; letter-spacing: .5px; margin-bottom: 12px; }
-    .prog { margin: 0 0 14px; font-size: 13px; }
-    .prog .bar { display: flex; gap: 4px; margin: 4px 0 6px; }
-    .prog .bar i { flex: 1 1 0; min-width: 2px; max-width: 18px; height: 7px; background: #2c3820; }
-    .prog .bar.many { gap: 1px; }
-    .prog .bar i.on { background: #9fe07a; }
-    .prog .row2 { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed #2c3820; }
-    .prog b { font-weight: 400; color: var(--yellow); font-variant-numeric: tabular-nums; }
-    .play { display: inline-block; padding: 9px 20px; background: var(--yellow); color: var(--yellow-ink); font: 400 17px var(--disp); text-decoration: none; border: 0; cursor: pointer; }
-    .play:hover { background: #F5C653; }
-    .play:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-    .hintkeys { margin-top: 10px; font-size: 12px; color: var(--dim); }
-    .origin { margin: 14px 0 0; border-top: 1px dashed #2c3820; padding-top: 10px; font-size: 13px; }
-    .origin summary { cursor: pointer; color: var(--yellow); font: 400 15px var(--disp); list-style: none; }
-    .origin summary::-webkit-details-marker { display: none; }
-    .origin summary::before { content: "▸ "; } .origin[open] summary::before { content: "▾ "; }
-    .origin .src { margin: 8px 0 4px; color: #EFE9D6; }
-    .origin h4 { margin: 10px 0 2px; font: 400 13px var(--disp); color: var(--green); text-transform: uppercase; letter-spacing: .5px; }
-    .origin ul { margin: 2px 0; padding-left: 18px; } .origin li { margin: 2px 0; }
-    .origin .note { margin-top: 8px; font-size: 12px; color: var(--dim); }
-
-    dialog { max-width: 560px; width: calc(100% - 32px); background: var(--card); color: var(--text); border: 1px solid var(--yellow); padding: 22px 22px 18px; font: 14px/1.6 var(--mono); }
-    dialog::backdrop { background: rgba(6,8,5,.75); }
-    dialog h2 { margin: 0 0 10px; font: 400 24px var(--disp); color: var(--yellow); }
-    dialog h3 { margin: 16px 0 4px; font: 400 15px var(--disp); color: #EFE9D6; }
-    dialog ul { margin: 4px 0; padding-left: 18px; }
-    dialog a { color: var(--yellow); }
-    dialog .close { margin-top: 16px; }
-
-    footer { margin-top: 36px; font-size: 13px; color: var(--dim); }
-    .empty-msg { color: var(--dim); } .empty-msg code { color: var(--text); }
-    @media (max-width: 560px) { .detail { grid-template-columns: 1fr; } .detail .cover { max-width: 200px; } .row { gap: 10px; } }
-    @media (prefers-reduced-motion: reduce) { .cart { transition: none; } }
-  </style>
+  <link rel="stylesheet" href="hub/menu.css">
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <h1>Rejar Box</h1>
-      <div class="tools">
-        <button class="tool accent" id="install" hidden>Установить</button>
-        <button class="tool" id="sound">Звук: вкл</button>
-        <button class="tool" id="aboutBtn">О проекте</button>
-      </div>
-    </header>
-    <p class="lead">Старые Java-игры с кнопочных телефонов, пересобранные заново: своя графика, своя музыка, играется прямо в браузере телефона. Бесплатно.</p>
-    <div class="net" id="net"></div>
-    <section class="shelves" id="shelves" aria-label="Полка с играми"></section>
-    <section class="detail" id="detail" aria-live="polite"></section>
-    <footer>Rejar Box · все спрайты и музыка сделаны для этого проекта · прогресс хранится на этом устройстве</footer>
-  </div>
-
+  <header>
+    <div class="brand"><svg viewBox="0 0 42 32" aria-hidden="true"><path fill="#c0fa55" d="M7 3h28v4h4v8h3v13h-4v3h-7v-4h-4v-4H15v4h-4v4H4v-3H0V15h3V7h4Z"/><path fill="#101116" d="M10 9h4v4h4v4h-4v4h-4v-4H6v-4h4zm16 6h4v4h-4zm5-5h4v4h-4z"/></svg>REJAR<span>BOX</span></div>
+    <nav aria-label="Разделы"><button id="libraryBtn" aria-pressed="true" data-icon="grid">Библиотека</button><button id="trophyBtn" aria-pressed="false" data-icon="cup">Достижения</button></nav>
+    <div class="tools">
+      <button class="tool" id="install" title="Установить" hidden>Установить</button>
+      <button class="tool" id="sound"></button>
+      <button class="tool" id="aboutBtn" title="О проекте" aria-label="О проекте" data-icon="info"></button>
+    </div>
+  </header>
+  <main>
+    <div class="net" id="net" role="status"></div>
+    <div id="library">
+      <section class="hero" aria-label="Выбранная игра">
+        <div id="detail" aria-live="polite"></div>
+        <div class="controls"><div id="counter" class="counter"></div><div class="arrows">
+          <button id="prev" data-icon="prev" aria-label="Предыдущая игра"></button>
+          <button id="next" data-icon="next" aria-label="Следующая игра"></button>
+        </div></div>
+      </section>
+      <div class="sectionTitle"><h2>Картриджи</h2><span id="shelfCount"></span></div>
+      <section id="shelves" aria-label="Картриджи"></section>
+    </div>
+    <section id="trophies" hidden>
+      <div class="sectionTitle"><h2>Достижения</h2><span id="earned"></span></div>
+      <div class="awards"></div>
+    </section>
+  </main>
+  <footer><span>REJAR BOX &nbsp; / &nbsp; JAVA COLLECTION</span><span class="keys"><kbd>←</kbd> <kbd>→</kbd> Выбор &nbsp; <kbd>Enter</kbd> Играть &nbsp; <kbd>1–9</kbd> Быстрый запуск</span></footer>
+  <dialog id="gameInfo"><div id="infoBody"></div><form method="dialog"><button class="play">Закрыть</button></form></dialog>
   <dialog id="about">
     <h2>О проекте</h2>
     <p>Rejar Box — коллекция ремейков игр, в которые играли на кнопочных телефонах в 2000-х. Каждая игра собрана заново и работает прямо в браузере — на телефоне и на компьютере.</p>
@@ -143,10 +57,11 @@
     </ul>
     <h3>Как играть</h3>
     <ul>
-      <li>Выбери картридж на полке и нажми «Играть».</li>
+      <li>Выбери картридж или смахни обложку в сторону, затем нажми «Играть». Кнопка с книгой открывает описание игры.</li>
       <li>Телефон — экранные кнопки, компьютер — клавиатура (стрелки, пробел; есть и раскладка «как на кнопочном телефоне»).</li>
       <li>«Установить» добавит Rejar Box на главный экран. После первого открытия игры работают без интернета.</li>
     </ul>
+    <h3>Достижения</h3><p>Награды рассчитываются по сохранениям трёх игр. Если удалить прогресс, связанные с ним награды могут снова закрыться.</p>
     <h3>Исходный код</h3>
     <p><a href="https://github.com/Z0rD4n0v1ch/rejar-box" target="_blank" rel="noopener">github.com/Z0rD4n0v1ch/rejar-box</a></p>
     <form method="dialog"><button class="play close">Закрыть</button></form>
@@ -164,7 +79,8 @@
       get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
       set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
     };
-    let sel = Math.min(store.get('rejar:menuSel', 0) || 0, Math.max(0, games.length - 1));
+    let sel=store.get('rejar:menuSel',0);
+    if(!Number.isInteger(sel)||sel<0||sel>=games.length)sel=0;
 
     /* ---------- звук меню: короткий чиптюн, включается после первого касания ---------- */
     const AU = { ctx: null, on: !store.get('rejar:muted', false), step: 0, next: 0 };
@@ -198,7 +114,24 @@
     }
     function blip() { if (AU.ctx && AU.on) tone('square', 84, AU.ctx.currentTime, 0.05, 0.06); }
     function jingle() { if (!AU.ctx || !AU.on) return; const t = AU.ctx.currentTime; [72, 76, 79, 84].forEach((m, i) => tone('square', m, t + i * 0.07, 0.12, 0.07)); }
-    function renderSound() { soundBtn.textContent = 'Звук: ' + (AU.on ? 'вкл' : 'выкл'); }
+    const icons={
+      grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
+      cup:'M6 3h12v6a6 6 0 01-12 0z M6 5H2v2q0 5 5 5 M18 5h4v2q0 5-5 5 M12 15v5 M7 21h10',
+      info:'M22 12a10 10 0 11-20 0 10 10 0 0120 0 M12 11v6 M12 7v.3',
+      sound:'M3 9h4l5-5v16l-5-5H3z M16 8q4 4 0 8 M19 5q6 7 0 14',
+      mute:'M3 9h4l5-5v16l-5-5H3z M16 9l6 6 M16 15l6-6',
+      prev:'M15 5l-7 7 7 7',next:'M9 5l7 7-7 7',play:'M6 3v18l15-9z',
+      lock:'M5 10h14v11H5z M8 10V7a4 4 0 018 0v3 M12 15v2',
+      book:'M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15'
+    };
+    const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="'+(k==='play'?'currentColor':'none')+'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[k]+'"/></svg>';
+    const el=id=>document.getElementById(id);
+    document.querySelectorAll('[data-icon]').forEach(b=>b.insertAdjacentHTML('afterbegin',icon(b.dataset.icon)));
+    function renderSound(){
+      soundBtn.innerHTML=icon(AU.on?'sound':'mute');
+      soundBtn.title=AU.on?'Выключить музыку':'Включить музыку';
+      soundBtn.setAttribute('aria-label',soundBtn.title);
+    }
     soundBtn.addEventListener('click', () => {
       AU.on = !AU.on; store.set('rejar:muted', !AU.on); auInit();
       if (AU.master) AU.master.gain.setTargetAtTime(AU.on ? 0.5 : 0, AU.ctx.currentTime, 0.03);
@@ -211,64 +144,91 @@
     /* ---------- прогресс: необязательное поле progress(get) в games/list.js ---------- */
     function progressOf(g) { try { return g.progress ? g.progress(store.get) : null; } catch (e) { return null; } }
 
-    /* ---------- полка ---------- */
-    const PAL = [['#4d6130', '#73884a', '#2c3a1e'], ['#7a3a24', '#a3553a', '#4a2014'], ['#2f4d6a', '#4d7398', '#1c3044'], ['#6a5a24', '#94823a', '#3f3412']];
-    let carts = [];
-    function layoutRow() { const w = shelves.clientWidth - 20, cw = w < 360 ? 92 : 116; return { n: Math.max(2, Math.floor((w + 12) / (cw + 12))), cw }; }
-    function render() {
-      shelves.innerHTML = ''; carts = [];
-      if (!games.length) {
-        shelves.innerHTML = '<p class="empty-msg">Полка пуста. Скопируй папку <code>games/template</code> и добавь запись в <code>games/list.js</code>.</p>';
-        detail.hidden = true; return;
-      }
-      const { n, cw } = layoutRow(), total = Math.ceil(games.length / n) * n;
-      for (let r = 0; r * n < total; r++) {
-        const shelf = document.createElement('div'); shelf.className = 'shelf';
-        const row = document.createElement('div'); row.className = 'row';
-        for (let k = 0; k < n; k++) {
-          const i = r * n + k, g = games[i], b = document.createElement('button');
-          b.className = 'cart'; b.style.setProperty('--cw', cw + 'px');
-          if (g) {
-            const p = g.color ? [g.color, g.colorHi || g.color, g.colorDk || '#14160f'] : PAL[i % PAL.length];
-            b.style.setProperty('--c', p[0]); b.style.setProperty('--c-hi', p[1]); b.style.setProperty('--c-dk', p[2]);
-            const P = progressOf(g); if (P && P.total && P.done >= P.total) b.classList.add('done');
-            const art = g.cover ? '<img src="' + esc(g.cover) + '" alt="">' : '<span class="letter">' + esc((g.title || '?').trim()[0]) + '</span>';
-            b.innerHTML = '<span class="body"></span><span class="ridges"></span><span class="label"><span class="art">' + art + '</span><span class="name">' + esc(g.title) + '</span></span><span class="grip"></span><span class="led"></span>';
-            b.setAttribute('aria-label', g.title);
-            b.addEventListener('click', () => { if (sel === i) launch(i); else select(i, true); });
-            carts[i] = b;
-          } else {
-            b.classList.add('empty'); b.disabled = true; b.setAttribute('aria-hidden', 'true');
-            b.style.setProperty('--c', '#2a2f24'); b.style.setProperty('--c-hi', '#363c2e'); b.style.setProperty('--c-dk', '#1a1e15');
-            b.innerHTML = '<span class="body"></span><span class="ridges"></span><span class="label"><span class="art"><span class="letter">?</span></span><span class="name">Скоро</span></span><span class="grip"></span>';
-          }
-          row.appendChild(b);
-        }
-        const plank = document.createElement('div'); plank.className = 'plank';
-        shelf.append(row, plank); shelves.appendChild(shelf);
-      }
-      select(sel, false);
+    const blurbs={
+      shershen:['Шутер · 11 миссий','Поднимай вертолёт в воздух, прикрывай колонну и штурмуй базы с земли.'],
+      petlya:['Приключение · 3 концовки','Паром затонул. Часы встали на 17:42. Раскрой тайну острова, где пересеклись две эпохи.'],
+      strazha:['Платформер · 15 миссий','Пройди по крышам Петербурга и раскрой тайну «Циферблата» в трёх актах.']
+    };
+    const num=n=>String(n).padStart(2,'0');
+    function scene(g){
+      const art={petlya:'hub/island.png',strazha:'games/strazha/art/act3.jpg'}[g.id]||g.cover;
+      if(g.id==='shershen')return '<span class="scene sky" aria-hidden="true"><span class="sun"></span><span class="clouds"></span><span class="city"></span><span class="port"></span><span class="heli"><img src="hub/heli.png" alt=""><span class="rotor"></span></span></span>';
+      return '<span class="scene '+esc(g.id)+'" aria-hidden="true">'+(art?'<img alt="" src="'+esc(art)+'">':'')+'</span>';
     }
-    function select(i, sound) {
-      if (!games.length) return;
-      sel = (i + games.length) % games.length; store.set('rejar:menuSel', sel);
-      carts.forEach((c, k) => c && c.classList.toggle('sel', k === sel));
-      const g = games[sel], P = progressOf(g);
-      let prog = '';
-      if (P && P.total) {
-        prog = '<div class="prog"><div class="row2"><span>' + esc(P.label || 'Пройдено') + '</span><b>' + P.done + ' / ' + P.total + '</b></div>' +
-          '<div class="bar' + (P.total > 20 ? ' many' : '') + '" aria-hidden="true">' + Array.from({ length: P.total }, (_, k) => '<i class="' + (k < P.done ? 'on' : '') + '"></i>').join('') + '</div>' +
-          (P.best ? '<div class="row2"><span>Лучший счёт</span><b>' + Number(P.best).toLocaleString('ru-RU') + '</b></div>' : '') + '</div>';
-      }
-      detail.innerHTML =
-        '<div class="cover">' + (g.cover ? '<img src="' + esc(g.cover) + '" alt="">' : '') + '</div>' +
-        '<div><h2>' + esc(g.title) + '</h2>' + (g.note ? '<p>' + esc(g.note) + '</p>' : '') +
-        (g.tags && g.tags.length ? '<div class="tags">' + g.tags.map(esc).join(' · ') + '</div>' : '') + prog +
-        '<a class="play" href="' + esc(hrefOf(g)) + '" id="playBtn">' + (P && P.done > 0 ? 'Продолжить' : 'Играть') + '</a>' +
-        '<div class="hintkeys">◄ ► — выбрать · Enter — играть · 1–9 — сразу</div>' + originOf(g) + '</div>';
-      document.getElementById('playBtn').addEventListener('click', (e) => { e.preventDefault(); launch(sel); });
-      if (sound) blip();
+    function bar(p){
+      if(!p||!p.total)return '';
+      const segments=Array.from({length:p.total},(_,k)=>'<i class="'+((p.cleared?p.cleared[k]:k<p.done)?'on':'')+'"></i>').join('');
+      return '<span class="row2"><span>'+esc(p.label)+'</span><b>'+p.done+' / '+p.total+'</b></span><span class="bar '+(p.total>20?'many':'')+'">'+segments+'</span>';
     }
+    function awards(){
+      const progress=Object.fromEntries(games.map(g=>[g.id,progressOf(g)?.done||0]));
+      const a=progress.shershen||0,b=progress.petlya||0,c=progress.strazha||0;
+      const endings=store.get('petlya_ach',[]);
+      const count=['endA','endB','endC'].filter(id=>Array.isArray(endings)&&endings.includes(id)).length;
+      const all=[a,b,c].filter(Boolean).length;
+      const rows=[
+        ['Первый шаг','Пройти миссию или этап в любой игре',Math.min(1,all),1],
+        ['Три мира','Получить прогресс во всех трёх играх',all,3],
+        ['На высоте','Стальной шершень · пройти пять миссий',a,5],
+        ['Командир','Стальной шершень · пройти все миссии',a,11],
+        ['Островитянин','Петля прилива · пройти 20 этапов',b,20],
+        ['За пределами времени','Петля прилива · увидеть три концовки',count,3],
+        ['По крышам','Ночная стража · пройти пять миссий',c,5],
+        ['Хранитель города','Ночная стража · пройти все миссии',c,15],
+        ['Вся коллекция','Завершить все три кампании',Number(a===11)+Number(b===76||count>0)+Number(c===15),3]
+      ];
+      el('earned').textContent='Открыто '+rows.filter(r=>r[2]>=r[3]).length+' / '+rows.length;
+      document.querySelector('.awards').innerHTML=rows.map(([name,desc,val,target])=>{
+        const won=val>=target;
+        return '<article class="award '+(won?'earned':'')+'">'+icon(won?'cup':'lock')+'<div><small>'+(won?'Получено':val+' / '+target)+'</small><h3>'+name+'</h3><p>'+desc+'</p></div></article>';
+      }).join('');
+    }
+    function tab(trophy){
+      el('library').hidden=trophy;el('trophies').hidden=!trophy;
+      el('libraryBtn').setAttribute('aria-pressed',!trophy);el('trophyBtn').setAttribute('aria-pressed',trophy);
+      if(trophy)awards();
+    }
+    el('libraryBtn').onclick=()=>tab(false);el('trophyBtn').onclick=()=>tab(true);
+    let carts=[];
+    function render(){
+      shelves.replaceChildren();
+      if(!games.length){el('library').textContent='Библиотека пока пуста';return;}
+      el('shelfCount').textContent='В коллекции · '+num(games.length);
+      carts=games.map((g,i)=>{
+        const btn=document.createElement('button'),p=progressOf(g);
+        btn.className='cart';btn.setAttribute('aria-label',g.title+(p?', '+p.label+' '+p.done+' из '+p.total:''));
+        btn.innerHTML='<span class="ridges"><span class="serial">RB–'+num(i+1)+'</span></span><span class="label">'+scene(g)+'<strong>'+esc(g.title)+'</strong></span>'+bar(p);
+        btn.onclick=()=>i===sel?launch(i):select(i,true);
+        shelves.append(btn);return btn;
+      });
+      select(sel,false);awards();
+    }
+    function select(i,sound){
+      if(!games.length)return;
+      sel=(i+games.length)%games.length;store.set('rejar:menuSel',sel);
+      carts.forEach((b,k)=>b.setAttribute('aria-pressed',k===sel));
+      const g=games[sel],p=progressOf(g),[genre,desc]=blurbs[g.id]||[(g.tags||[]).join(' · '),g.note];
+      el('counter').innerHTML='<b>'+num(sel+1)+'</b><i></i>'+num(games.length);
+      detail.innerHTML=scene(g)+'<div class="copy"><div class="meta">'+esc(genre)+'</div><h1>'+esc(g.title)+'</h1><p>'+esc(desc)+'</p><div class="actions"><a class="play" id="playBtn" href="'+esc(hrefOf(g))+'">'+icon('play')+(p&&p.done?'Продолжить':'Играть')+'</a><button class="more" title="Об игре" aria-label="Об игре">'+icon('book')+'</button></div></div>';
+      el('playBtn').onclick=e=>{e.preventDefault();launch(sel)};
+      detail.querySelector('.more').onclick=()=>{
+        el('infoBody').innerHTML='<h2>'+esc(g.title)+'</h2><p>'+esc(g.note)+'</p>'+bar(p)+(p?.best?'<p>Лучший счёт · '+p.best.toLocaleString('ru-RU')+'</p>':'')+originOf(g);
+        el('gameInfo').showModal();
+      };
+      if(sound)blip();
+    }
+    el('prev').onclick=()=>select(sel-1,true);el('next').onclick=()=>select(sel+1,true);
+    let swipe=null;
+    const hero=document.querySelector('.hero');
+    hero.addEventListener('pointerdown',e=>{
+      if(!e.target.closest('button,a')&&e.isPrimary){swipe=[e.clientX,e.clientY];hero.setPointerCapture(e.pointerId);}
+    });
+    hero.onpointercancel=()=>swipe=null;
+    hero.onpointerup=e=>{
+      if(!swipe||!e.isPrimary)return;
+      const dx=e.clientX-swipe[0],dy=e.clientY-swipe[1];swipe=null;
+      if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)select(sel-Math.sign(dx),true);
+    };
     function originOf(g) {
       const o = g.origin; if (!o) return '';
       const li = (a) => a && a.length ? '<ul>' + a.map((t) => '<li>' + esc(t) + '</li>').join('') + '</ul>' : '';
@@ -278,17 +238,35 @@
         (g.changed && g.changed.length ? '<h4>Что в ремейке по-своему</h4>' + li(g.changed) : '') +
         '<div class="note">«' + esc(g.title) + '» — фанатский ремейк. Он не связан с авторами и правообладателями оригинала; их названия упомянуты только как источник идеи.</div></details>';
     }
-    function launch(i) { jingle(); const h = hrefOf(games[i]); setTimeout(() => { location.href = h; }, AU.on && AU.ctx ? 260 : 0); }
+    let launching=false;
+    async function launch(i) {
+      if(!games[i]||launching)return;
+      launching=true;
+      const path=hrefOf(games[i]);
+      if(!navigator.onLine&&'caches' in window){
+        try {
+          if(!await caches.match(path)&&!await caches.match(path+'index.html')){
+            launching=false;
+            el('net').textContent='Для первого запуска игры «'+games[i].title+'» подключись к интернету.';
+            return;
+          }
+        } catch(e) { /* Если кэш закрыт, навигацию обработает браузер. */ }
+      }
+      if(sel!==i)select(i,false);
+      carts[i].classList.add('loading');
+      jingle();
+      setTimeout(()=>{location.href=path},matchMedia('(prefers-reduced-motion: reduce)').matches?0:260);
+    }
 
     document.addEventListener('keydown', (e) => {
-      if (document.getElementById('about').open) return;
+      if (launching||document.querySelector('dialog[open]')||el('library').hidden||e.altKey||e.ctrlKey||e.metaKey) return;
       if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select(sel + 1, true); carts[sel] && carts[sel].focus(); }
       else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select(sel - 1, true); carts[sel] && carts[sel].focus(); }
-      else if (e.key === 'Enter' && document.activeElement && document.activeElement.classList.contains('cart')) { e.preventDefault(); launch(sel); }
+      else if (e.key === 'Enter' && document.activeElement && (document.activeElement===document.body||document.activeElement.classList.contains('cart'))) { e.preventDefault(); launch(document.activeElement===document.body?sel:carts.indexOf(document.activeElement)); }
       else if (/^[1-9]$/.test(e.key) && games[+e.key - 1]) launch(+e.key - 1);
     });
-    let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(render, 120); });
-    addEventListener('pageshow', (e) => { if (e.persisted) render(); }); // вернулся из игры — обновить прогресс
+    addEventListener('storage',e=>{if(!e.key||/^(petlya_|strazha_|hornet_)/.test(e.key))render()});
+    addEventListener('pageshow', (e) => { launching=false; if (e.persisted) render(); }); // вернулся из игры — обновить прогресс
     render();
 
     /* ---------- о проекте ---------- */
@@ -301,7 +279,7 @@
     addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); ev = e; inst.hidden = false; });
     inst.addEventListener('click', async () => { if (!ev) return; ev.prompt(); try { await ev.userChoice; } catch (e) {} ev = null; inst.hidden = true; });
     addEventListener('appinstalled', () => { inst.hidden = true; });
-    function netState() { net.textContent = navigator.onLine ? '' : 'Нет сети — игры работают из кэша'; net.className = 'net' + (navigator.onLine ? '' : ' off'); }
+    function netState() { net.textContent = navigator.onLine ? '' : 'Нет сети. Доступны ранее загруженные игры.'; net.className = 'net' + (navigator.onLine ? '' : ' off'); }
     addEventListener('online', netState); addEventListener('offline', netState); netState();
     if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
   })();
