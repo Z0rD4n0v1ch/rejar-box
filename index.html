@@ -15,7 +15,9 @@
   <style>.in-tg #install{display:none!important}</style>
   <link rel="stylesheet" href="hub/menu.css">
 </head>
+
 <body>
+  <script src="hub/theme.js"></script>
   <header>
     <div class="brand"><svg viewBox="0 0 42 32" aria-hidden="true"><path fill="#c0fa55" d="M7 3h28v4h4v8h3v13h-4v3h-7v-4h-4v-4H15v4h-4v4H4v-3H0V15h3V7h4Z"/><path fill="#101116" d="M10 9h4v4h4v4h-4v4h-4v-4H6v-4h4zm16 6h4v4h-4zm5-5h4v4h-4z"/></svg>REJAR<span>BOX</span></div>
     <nav aria-label="Разделы"><button id="libraryBtn" aria-pressed="true" data-icon="grid">Библиотека</button><button id="trophyBtn" aria-pressed="false" data-icon="cup">Достижения</button></nav>
@@ -82,8 +84,8 @@
     let sel=store.get('rejar:menuSel',0);
     if(!Number.isInteger(sel)||sel<0||sel>=games.length)sel=0;
 
-    /* ---------- звук меню: короткий чиптюн, включается после первого касания ---------- */
-    const AU = { ctx: null, on: !store.get('rejar:muted', false), step: 0, next: 0 };
+    // Keep short selection sounds separate from the recorded menu theme.
+    const AU = { ctx: null, on: menuTheme.enabled };
     const soundBtn = document.getElementById('sound');
     const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
     function auInit() {
@@ -91,26 +93,13 @@
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
       try { AU.ctx = new AC(); } catch (e) { return; }
       AU.master = AU.ctx.createGain(); AU.master.gain.value = AU.on ? 0.5 : 0; AU.master.connect(AU.ctx.destination);
-      AU.next = AU.ctx.currentTime + 0.1; setInterval(tickMusic, 40);
+
     }
     function tone(type, m, t, len, vol) {
       const c = AU.ctx, o = c.createOscillator(), g = c.createGain();
       o.type = type; o.frequency.setValueAtTime(hz(m), t);
       g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
       o.connect(g); g.connect(AU.master); o.start(t); o.stop(t + len + 0.02);
-    }
-    const LEAD = [69, 0, 72, 0, 76, 0, 74, 72, 71, 0, 67, 0, 69, 0, 0, 0, 65, 0, 69, 0, 72, 0, 71, 69, 68, 0, 64, 0, 69, 0, 0, 0];
-    const BASS = [45, 45, 41, 41, 43, 43, 40, 40];
-    function tickMusic() {
-      const c = AU.ctx; if (!c || c.state !== 'running' || !AU.on || document.hidden) return;
-      const sd = 60 / 96 / 2;
-      if (AU.next < c.currentTime) AU.next = c.currentTime + 0.05;
-      while (AU.next < c.currentTime + 0.15) {
-        const s = AU.step % 32, t = AU.next;
-        if (LEAD[s]) tone('square', LEAD[s], t, sd * 1.6, 0.035);
-        if (s % 4 === 0) tone('triangle', BASS[(s / 4) | 0], t, sd * 3.6, 0.12);
-        AU.next += sd; AU.step++;
-      }
     }
     function blip() { if (AU.ctx && AU.on) tone('square', 84, AU.ctx.currentTime, 0.05, 0.06); }
     function jingle() { if (!AU.ctx || !AU.on) return; const t = AU.ctx.currentTime; [72, 76, 79, 84].forEach((m, i) => tone('square', m, t + i * 0.07, 0.12, 0.07)); }
@@ -133,7 +122,7 @@
       soundBtn.setAttribute('aria-label',soundBtn.title);
     }
     soundBtn.addEventListener('click', () => {
-      AU.on = !AU.on; store.set('rejar:muted', !AU.on); auInit();
+      AU.on = !AU.on; menuTheme.set(AU.on); auInit();
       if (AU.master) AU.master.gain.setTargetAtTime(AU.on ? 0.5 : 0, AU.ctx.currentTime, 0.03);
       if (AU.on) blip(); renderSound();
     });
@@ -254,8 +243,9 @@
       }
       if(sel!==i)select(i,false);
       carts[i].classList.add('loading');
+      menuTheme.leave();
       jingle();
-      setTimeout(()=>{location.href=path},matchMedia('(prefers-reduced-motion: reduce)').matches?0:260);
+      setTimeout(()=>{location.href=path},260);
     }
 
     document.addEventListener('keydown', (e) => {

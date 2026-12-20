@@ -1,7 +1,8 @@
 // Rejar Box — офлайн-кэш меню. Всегда сначала сеть (no-cache), кэш — только без интернета.
 // Игры кэшируют себя сами своими sw.js в своих папках. При изменении меню меняй VERSION.
-const VERSION='rejarbox-v49';
+const VERSION='rejarbox-v60';
 const FILES=['./','./index.html','./games/list.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./games/shershen/cover.png','./games/petlya/cover.png','./games/strazha/cover.png','./shared/tg.js',
+  './hub/theme.js', './hub/rejar-box.mp3',
   './hub/city.png',
   './hub/heli.png',
   './hub/island.png',

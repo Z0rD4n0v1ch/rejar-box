@@ -60,7 +60,22 @@ function layout(){
   W=Math.floor(Math.min(portrait?300:440,vw/SC));H=Math.floor(Math.min(560,vh/SC));
   OX=Math.round((vw-W*SC)/2);OY=Math.round((vh-H*SC)/2);
 }
-addEventListener('resize',layout);
+// Android may resize the canvas again after applying display cutout insets.
+let viewportFrame=0;
+function resizeViewport(){
+  if(viewportFrame)return;
+  viewportFrame=requestAnimationFrame(()=>{
+    viewportFrame=0;
+    const w=cv.clientWidth,h=cv.clientHeight;
+    if(!w||!h||w===lastWidth&&h===lastHeight&&lastRatio===devicePixelRatio)return;
+    lastWidth=w;lastHeight=h;lastRatio=devicePixelRatio;
+    touches.clear();actQ=bagQ=menuQ=false;
+    layout();
+  });
+}
+let lastWidth=cv.clientWidth,lastHeight=cv.clientHeight,lastRatio=devicePixelRatio;
+addEventListener('resize',resizeViewport);
+if(window.ResizeObserver)new ResizeObserver(resizeViewport).observe(cv);
 
 /* ================= ТЕКСТ ================= */
 function txt(s,x,y,size,col,align,font){s=tl(s);ctx.font=size+'px '+(font||FT);ctx.textAlign=align||'left';ctx.textBaseline='alphabetic';ctx.fillStyle=col||'#fff';ctx.fillText(s,x,y);}

@@ -2,6 +2,7 @@
 package xyz.z0rdan.rejarbox
 
 import android.app.Activity
+import android.content.pm.ActivityInfo
 import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
@@ -59,7 +60,7 @@ class MainActivity : Activity() {
     }
     private fun report(msg:String){
         status=msg
-        label?.text="Rejar Box 1.2.2 · Каталог "+channel.current.id+"\n"+msg
+        label?.text="Rejar Box 1.2.3 · Каталог "+channel.current.id+"\n"+msg
     }
     private fun checkUpdates(manual:Boolean){
         if(!manual&&!prefs.getBoolean("auto",true)){report("Автопроверка выключена");return}
@@ -270,6 +271,14 @@ class MainActivity : Activity() {
         },"RejarHaptic")
         web.webChromeClient=WebChromeClient()
         web.webViewClient=object:WebViewClient(){
+            override fun onPageStarted(view:WebView,url:String,favicon:android.graphics.Bitmap?){
+                super.onPageStarted(view,url,favicon)
+                val page=Uri.parse(url)
+                val game=local(page) && page.path?.startsWith("/games/")==true
+                val mode=if(game) ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR
+                         else ActivityInfo.SCREEN_ORIENTATION_FULL_USER
+                if(requestedOrientation!=mode) requestedOrientation=mode
+            }
             override fun shouldInterceptRequest(view:WebView,req:WebResourceRequest)=response(req.url)
             override fun shouldOverrideUrlLoading(view:WebView,req:WebResourceRequest):Boolean{
                 val u=req.url

@@ -26,6 +26,9 @@ for file in dest.rglob('*.html'):
  s=re.sub(r'<link [^>]+fonts\.googleapis\.com[^>]+>', '',s)
  s=s.replace("'serviceWorker' in navigator","false")
  s=s.replace('</head>',f'<link rel="stylesheet" href="{prefix}hub/fonts.css"><script src="{prefix}hub/device.js"></script></head>')
+ # The native container already handles display cutouts.
+ if file.parent.name in ('shershen','petlya'):
+  s=s.replace('</head>','<style>html:root{padding:0}</style></head>')
  if file==dest/'index.html':
   s=s.replace('<span id="shelfCount"></span>', '<a href="/updates" style="color:#c0fa55;text-decoration:none;font-size:14px">↻ Обновления</a><span id="shelfCount" hidden></span>')
   s=s.replace('<h3>Правила</h3>', '<p><a href="transfer.html">Перенос сохранений</a></p><h3>Правила</h3>')
