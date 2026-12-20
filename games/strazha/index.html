@@ -41,7 +41,22 @@ function layout(){DPR=Math.min(window.devicePixelRatio||1,[2,1.5,1][QL.q]);
   portrait=vh>=vw;SC=Math.min(vw/240,vh/(portrait?420:260));
   W=Math.floor(Math.min(portrait?320:520,vw/SC));H=Math.floor(Math.min(640,vh/SC));
   OX=R((vw-W*SC)/2);OY=R((vh-H*SC)/2);Z=portrait?1.45:1.6;VW=W/Z;VH=H/Z;}
-addEventListener('resize',layout);
+// Android may resize the canvas again after applying display cutout insets.
+let viewportFrame=0;
+function resizeViewport(){
+  if(viewportFrame)return;
+  viewportFrame=requestAnimationFrame(()=>{
+    viewportFrame=0;
+    const w=cv.clientWidth,h=cv.clientHeight;
+    if(!w||!h||w===lastWidth&&h===lastHeight&&lastRatio===devicePixelRatio)return;
+    lastWidth=w;lastHeight=h;lastRatio=devicePixelRatio;
+    clearInput();
+    layout();
+  });
+}
+let lastWidth=cv.clientWidth,lastHeight=cv.clientHeight,lastRatio=devicePixelRatio;
+addEventListener('resize',resizeViewport);
+if(window.ResizeObserver)new ResizeObserver(resizeViewport).observe(cv);
 
 /* ================= ТЕКСТ И КНОПКИ ================= */
 function txt(s,x,y,size,col,align,font){s=tl(s);ctx.font=size+'px '+(font||FT);ctx.textAlign=align||'left';ctx.textBaseline='alphabetic';ctx.fillStyle=col||'#fff';ctx.fillText(s,x,y);}

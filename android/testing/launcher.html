@@ -1,0 +1,64 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rejar Box Test</title><link rel="stylesheet" href="hub/fonts.css">
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:16px;max-width:780px;background:#101116;color:#f6f7f0;font:15px "Russo One",sans-serif}header,section,nav,a{display:flex;align-items:center;gap:8px}header{justify-content:space-between;margin-bottom:16px;letter-spacing:1px}b{color:#c0fa55}a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation}header a{font:13px "PT Mono",monospace;color:#c0fa55;padding:6px 0}
+nav button{flex:1;background-size:cover;background-position:center 42%;border:2px solid #383a45;color:white;padding:44px 4px 10px;text-shadow:0 2px 3px black;border-radius:10px;font-size:clamp(11px,3.55vw,17px)}
+nav button:first-child{background-image:linear-gradient(transparent,#090b10ef),url(games/shershen/art/sunset.png)}
+nav button:last-child{background-image:linear-gradient(transparent,#090b10ef),url(games/strazha/art/act1.jpg)}
+nav button[aria-pressed=true]{border-color:#c0fa55;color:#c0fa55}
+h1{font-size:23px;margin:20px 0 12px}section{margin-bottom:14px}section button{flex:1;font-size:13px;border:0;border-radius:6px;padding:12px 0;background:#252831;color:#bbc0ca}section button[aria-pressed=true]{color:#11160a;background:#c0fa55}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:6px}main a{border:1px solid #30333e;background:#1a1d24;border-radius:8px;min-height:51px;padding:8px 12px;gap:12px;font-size:14px}main span{color:#c0fa55;font:16px "PT Mono",monospace}small{margin-left:auto;font:11px "PT Mono",monospace;color:#b1bbcc}a:active,button:active{opacity:.68}a:focus-visible,button:focus-visible{outline:2px solid #c0fa55}footer{margin:18px 0;color:#aab1bf;font:12px/1.5 "PT Mono",monospace}
+@media(orientation:landscape) and (max-height:500px){body{padding:10px 16px}header{margin-bottom:6px}nav button{padding:12px 2px;font-size:15px}h1{font-size:16px;margin:10px 0}main a{min-height:44px}}
+#sound{background:#252831;color:#c0fa55;border:0;padding:9px;border-radius:6px;font-size:13px}header{flex-wrap:wrap}</style></head><body>
+<script src="hub/theme.js"></script>
+<header><div>REJAR BOX <b>TEST</b></div><button id="sound"></button><a href="library.html">Библиотека ↗</a></header>
+<nav><button>Стальной шершень</button><button>Ночная стража</button></nav>
+<h1>Выбор миссии</h1>
+<section aria-label="Сложность"></section>
+<main></main><footer>Тестовая сборка № TEST_BUILD · каталог № CATALOG_ID<br>Сохранения отделены от основной игры.</footer>
+<script>
+const sound=document.getElementById('sound');
+function renderSound(){
+ sound.textContent=menuTheme.enabled?'♫ Вкл':'♫ Выкл';
+ sound.setAttribute('aria-label',menuTheme.enabled?'Выключить музыку':'Включить музыку');
+}
+sound.onclick=()=>{menuTheme.set(!menuTheme.enabled);renderSound()};
+renderSound();
+let leaving=false;
+addEventListener('pageshow',()=>{leaving=false});
+document.addEventListener('click',e=>{
+ const link=e.target.closest('a');
+ if(!link||e.ctrlKey||e.metaKey||e.shiftKey)return;
+ e.preventDefault();
+ if(leaving)return;
+ leaving=true;
+ menuTheme.leave();
+ setTimeout(()=>location.href=link.href,260);
+});
+const missions=GAME_TITLES;
+const tabs=[...document.querySelectorAll('nav button')],list=document.querySelector('main'),levels=document.querySelector('section');
+const choices=[['Легко','Норма','Тяжело'],['Обычная','Тяжёлая','Ветеран']];
+let game=Number(localStorage.testTab)===1?1:0;
+function render(){
+ localStorage.testTab=game;
+ const diff=Number(localStorage['level'+game]??(game?0:1));
+ tabs.forEach((tab,i)=>{tab.setAttribute('aria-pressed',i===game);tab.onclick=()=>{game=i;render()}});
+ levels.replaceChildren();list.replaceChildren();
+ choices[game].forEach((label,i)=>{
+   const el=document.createElement('button');el.textContent=label;el.setAttribute('aria-pressed',i===diff);
+   el.onclick=()=>{localStorage['level'+game]=i;render()};levels.append(el);
+ });
+ missions[game].forEach((name,i)=>{
+   const n=i+1,tag=game?'Акт '+['I','II','III'][Math.floor(i/5)]:'Вертолёт';
+   const a=document.createElement('a');
+   a.href='games/'+(game?'strazha':'shershen')+'/?mission='+n+'&diff='+diff;
+   const number=document.createElement('span'),detail=document.createElement('small');
+   number.textContent=String(n).padStart(2,'0');
+   detail.textContent=tag+' ›';
+   a.append(number,name,detail);
+   list.append(a);
+ });
+}
+render()
+</script></body></html>

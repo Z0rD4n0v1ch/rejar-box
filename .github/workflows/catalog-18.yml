@@ -1,0 +1,49 @@
+name: Publish catalog 18
+on:
+  push:
+    branches: [release/catalog-18]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Z0rD4n0v1ch/rejar-box' && github.ref == 'refs/heads/release/catalog-18'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify the signed package and publish catalog 18
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = 8de518b0473d196a8628189077db04586e61c560
+          sha=ddda15b6a888dd86f52200342f8b37536117188968f4b1f16c2b58cba27f940c
+          apk=Rejar-Box-Catalog-18.apk
+          cat parts/part-* > "$apk"
+          echo "$sha  $apk" | sha256sum -c -
+          zip -q -0 Rejar-Box-Catalog-18.zip "$apk"
+          git rm --cached -qr parts .github/workflows/catalog-18.yml
+          cp "$apk" "updates/files/$sha.apk"
+          git add "updates/files/$sha.apk"
+          tree=$(git write-tree)
+          test "$tree" = a374ef8b9fbf1a34d43957441f673eeef8ec4909
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$tree" -p HEAD^ -m "Rejar Box — каталог 18 и финальная версия «Стального шершня»")
+          git push origin "$commit:refs/heads/main"
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          Финальная версия «Стального шершня» в Rejar Box. В кампании 11 операций, интерактивная карта, дополнительные цели и медали. В ангаре доступны три вертолёта, окраски и комплекты вооружения. Музыка меняется по ходу боя, а боссы атакуют в три фазы.
+          
+          ### Установка на Android 8.0 и новее
+          
+          Скачайте **Rejar-Box-Catalog-18.apk**. Если браузер не открывает APK, скачайте **Rejar-Box-Catalog-18.zip**, распакуйте архив и откройте APK через файловый менеджер.
+          
+          Версия приложения 1.2.3, ревизия каталога 18. Пользователи установленной версии 1.2.3 могут проверить обновления каталога в Rejar Box.
+          
+          [Играть в браузере](https://z0rd4n0v1ch.github.io/rejar-box/)
+          
+          SHA-256 APK `ddda15b6a888dd86f52200342f8b37536117188968f4b1f16c2b58cba27f940c`
+          NOTES
+          gh release create catalog-18 "$apk" Rejar-Box-Catalog-18.zip --target "$commit" --title 'Rejar Box · Каталог 18 — Стальной шершень' --notes-file "$RUNNER_TEMP/notes.md"

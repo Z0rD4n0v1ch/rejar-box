@@ -1,7 +1,7 @@
 // Стальной шершень — офлайн-кэш ТОЛЬКО для папки games/shershen/ (корень сайта не трогает).
 // При обновлении игры меняй VERSION.
-const VERSION='shershen-v32';
-const FILES=['art/blast0.png','art/blast1.png','art/blast2.png','art/blast3.png','art/blast4.png','art/blast5.png','art/blast6.png','art/blast7.png','art/bomb.png','art/brass.png','art/bullets.png','art/grip.png','art/jump.png','art/missile.png','art/socket.png','art/steel.png','art/sunset.png','./','./index.html','./manifest.webmanifest','./cover.png','./icon-192.png','./icon-512.png'];
+const VERSION='shershen-v42';
+const FILES=['art/scout.png','art/heavy.png','art/infantry.png','art/bunker.png','art/deck.png','art/depot.png','art/blast0.png','art/blast1.png','art/blast2.png','art/blast3.png','art/blast4.png','art/blast5.png','art/blast6.png','art/blast7.png','art/bomb.png','art/brass.png','art/bullets.png','art/grip.png','art/jump.png','art/missile.png','art/socket.png','art/steel.png','art/sunset.png','./','./index.html','./manifest.webmanifest','./cover.png','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>(k.startsWith('shershen-')||k.startsWith('hornet-'))&&k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
