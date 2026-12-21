@@ -184,9 +184,9 @@
       if(!games.length){el('library').textContent='Библиотека пока пуста';return;}
       el('shelfCount').textContent='В коллекции · '+num(games.length);
       carts=games.map((g,i)=>{
-        const btn=document.createElement('button'),p=progressOf(g);
-        btn.className='cart';btn.setAttribute('aria-label',g.title+(p?', '+p.label+' '+p.done+' из '+p.total:''));
-        btn.innerHTML='<span class="ridges"><span class="serial">RB–'+num(i+1)+'</span></span><span class="label">'+scene(g)+'<strong>'+esc(g.title)+'</strong></span>'+bar(p);
+        const btn=document.createElement('button');
+        btn.className='cart';btn.setAttribute('aria-label',g.title);
+        btn.innerHTML='<span class="ridges"><span class="serial">RB–'+num(i+1)+'</span></span><span class="label">'+scene(g)+'<strong>'+esc(g.title)+'</strong></span>';
         btn.onclick=()=>i===sel?launch(i):select(i,true);
         shelves.append(btn);return btn;
       });

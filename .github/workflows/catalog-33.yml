@@ -1,0 +1,53 @@
+name: Publish Rejar Box catalog 33
+on:
+  push:
+    branches: [release/catalog-33]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Z0rD4n0v1ch/rejar-box' && github.ref == 'refs/heads/release/catalog-33'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify signed package, update catalog and publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          base=d7fcc68e182b65e8e9c58c931e1a90dfaa746aa6
+          test "$(git rev-parse HEAD^)" = "$base"
+          apk=Rejar-Box-Catalog-33.apk
+          sha=91276254135833b879b8ace9cc6c177dea51a071d4bfa0084340b6bae8565873
+          cat .release33/part-* > "$apk"
+          echo "$sha  $apk" | sha256sum -c -
+          zip -q -0 Rejar-Box-Catalog-33.zip "$apk"
+          git rm --cached -qr .release33 .github/workflows/catalog-33.yml
+          cp "$apk" "updates/files/$sha.apk"
+          git add "updates/files/$sha.apk"
+          tree=$(git write-tree)
+          echo "$tree"
+          test "$tree" = 23d1721e8e0a4fef1a94853e28b81a2a5d32238a
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$tree" -p "$base" -m 'Rejar Box · Каталог 33 — Ночная стража')
+          git push origin "$commit:refs/heads/main"
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          ## Ночная стража
+          - Обновлены облик Ильи, городские пейзажи, анимации, музыка и финальные титры.
+          - Добавлены прыжки по диагонали и 12 стычек в трёх актах. Чтобы начать серию из двух или трёх ударов, встаньте на метку над группой и нажмите «Вниз» и «Прыжок».
+          - Исправлены положение прожекторов и побег конторщика в четвёртой миссии.
+
+          ## Библиотека
+          Картриджи стали компактнее. Прогресс прохождения доступен в окне «Об игре».
+
+          ## Установка
+          В Rejar Box 1.2.3 откройте «Обновления» и проверьте каталог. Для первой установки на Android 8.0 и новее скачайте **Rejar-Box-Catalog-33.apk**. Если браузер не открывает APK, скачайте ZIP и распакуйте его через файловый менеджер.
+
+          [Играть в браузере](https://z0rd4n0v1ch.github.io/rejar-box/)
+
+          SHA-256 APK `91276254135833b879b8ace9cc6c177dea51a071d4bfa0084340b6bae8565873`
+          NOTES
+          gh release create catalog-33 "$apk" Rejar-Box-Catalog-33.zip --target "$commit" --title 'Rejar Box · Каталог 33 — Ночная стража' --notes-file "$RUNNER_TEMP/notes.md"
