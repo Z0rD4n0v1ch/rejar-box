@@ -1,0 +1,58 @@
+name: Publish Rejar Box catalog 34
+on:
+  push:
+    branches: [release/catalog-34]
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'Z0rD4n0v1ch/rejar-box' && github.ref == 'refs/heads/release/catalog-34'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Verify signed package, publish catalog and release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = c7a172122633214b1a9d952c6762803a9d5b765d
+          apk=Rejar-Box-Catalog-34.apk
+          sha=2830cb9aef5d89967c02bc224ef4931a8fb4518b2ba15e759d8b3b5038d27dbb
+          python3 - <<'PY'
+          import json, pathlib, zipfile
+          P=pathlib.Path
+          sources=[P('updates/files/91276254135833b879b8ace9cc6c177dea51a071d4bfa0084340b6bae8565873.apk').read_bytes(),P('release34.delta').read_bytes()]
+          apk=P('Rejar-Box-Catalog-34.apk')
+          apk.write_bytes(b''.join(sources[i][x:x+n] for i,x,n in json.loads(P('release34.json').read_text())))
+          with zipfile.ZipFile(apk) as z:
+              assert z.testzip() is None
+              assert z.read('assets/base.json')==P('android/app/src/main/assets/base.json').read_bytes()
+          PY
+          echo "$sha  $apk" | sha256sum -c -
+          zip -q -0 Rejar-Box-Catalog-34.zip "$apk"
+          git rm --cached -q release34.delta release34.json .github/workflows/catalog-34.yml
+          cp "$apk" "updates/files/$sha.apk"
+          git add "updates/files/$sha.apk"
+          tree=$(git write-tree)
+          test "$tree" = 3fa042f1f77f152438182758e13d54dd010a552f
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          commit=$(git commit-tree "$tree" -p HEAD^ -m "Rejar Box · Каталог 34 — Петля прилива")
+          git push origin "$commit:refs/heads/main"
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          ## Петля прилива
+          - Обновлены герои, портреты и сюжетные сцены, включая спасение Марты у алтаря.
+          - Исправлены пропуск задания в деревне, сбор ингредиентов ВЕР-7 и восстановление камней в святилище.
+          - После загрузки можно продолжить прерванные сюжетные события.
+          - В двух актах вас ждут 76 этапов, три концовки и 13 достижений.
+
+          ## Установка
+          В Rejar Box 1.2.3 откройте «Обновления» и проверьте каталог. Для первой установки на Android 8.0 и новее скачайте Rejar-Box-Catalog-34.apk. Если телефон не открывает APK, скачайте ZIP и распакуйте его через файловый менеджер.
+
+          [Играть в браузере](https://z0rd4n0v1ch.github.io/rejar-box/) · [Открыть в Telegram](https://t.me/rejarbox_app)
+
+          SHA-256 APK `2830cb9aef5d89967c02bc224ef4931a8fb4518b2ba15e759d8b3b5038d27dbb`
+          NOTES
+          gh release create catalog-34 "$apk" Rejar-Box-Catalog-34.zip --target "$commit" --title 'Rejar Box · Каталог 34 — Петля прилива' --notes-file "$RUNNER_TEMP/notes.md" --latest
