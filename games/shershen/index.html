@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-</head><body style="margin:0">
+<script defer src="../../hub/activity.js"></script><script defer src="../../hub/pad.js"></script></head><body style="margin:0">
 <title>Стальной шершень</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=PT+Mono&display=swap">
@@ -4029,12 +4029,38 @@ function frame(now){
   acc+=Math.min(0.1,(now-last)/1000);last=now;
   while(acc>=1/60){acc-=1/60;ST.t++;if(ST.scene==='play'&&!G.paused)(G.kind==='inf'?updInf:updGame)();}
   ambient(ST.scene==='play'&&G&&!G.paused&&((G.lv&&(G.lv.bg==='sea'||G.lv.bg==='island'))||G.port)?(G.port?0.05:G.lv.bg==='island'?0.05:0.08):0);
-  render();requestAnimationFrame(frame);
+  render();window.rbPad?.draw(ctx);requestAnimationFrame(frame);
 }
 buildSprites();buildSoldiers();loadArt();layout();newGame();
 try{if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});}catch(e){}music('menu');
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{});
 requestAnimationFrame(frame);
+
+window.rbGame={
+ wake:auInit,lost(){if(ST.scene==='play')G.paused=true},
+ menu(){
+   if(ST.scene==='play'&&!G.paused)return null;
+   return {id:ST.scene,select:i=>{ST.sel=i},items:UI.filter(b=>b.act&&(ST.scene!=='select'||b.nav))};
+ },
+ special(c){
+   if(ST.scene==='select'){
+     if(c==='ArrowLeft'||c==='ArrowRight'){
+       ST.mission=clamp(ST.mission+(c==='ArrowLeft'?-1:1),0,NMIS-1);sfx('ui');return true;
+     }
+     if(c==='KeyI'||c==='KeyQ'){setDiff((ST.diff+(c==='KeyI'?2:1))%3);return true}
+   }
+   if(ST.scene==='play'){
+     if(G.paused&&['Escape','KeyK','Back'].includes(c)){G.paused=false;return true}
+   }else if(['KeyK','Back','Escape'].includes(c)){
+     if(ST.scene==='brief')ST.scene='select';
+     else if(['settings','select','hangar','dossier','help'].includes(ST.scene))ST.scene='title';
+     else if(ST.scene==='title')goHub();
+     ST.sel=0;return true;
+   }
+   return false;
+ },
+ map:c=>({Back:'Escape',KeyQ:'Space',KeyI:'KeyK',KeyL:'KeyK'}[c]||c)
+};
 window.__hornet={get G(){return G},get gy(){return groundY},ST,startMission,inp,keys,finish,step(n){for(let i=0;i<n;i++){ST.t++;if(ST.scene==="play"&&!G.paused)(G.kind==="inf"?updInf:updGame)();}}};
 })();
 </script>

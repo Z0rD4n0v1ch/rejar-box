@@ -26,6 +26,9 @@ for file in dest.rglob('*.html'):
  s=re.sub(r'<link [^>]+fonts\.googleapis\.com[^>]+>', '',s)
  s=s.replace("'serviceWorker' in navigator","false")
  s=s.replace('</head>',f'<link rel="stylesheet" href="{prefix}hub/fonts.css"><script src="{prefix}hub/device.js"></script></head>')
+ if file.name!='transfer.html':
+  s=s.replace('</head>',f'<script defer src="{prefix}hub/save-data.js"></script></head>')
+ s=s.replace('</head>',f'<script defer src="{prefix}hub/cloud.js"></script></head>')
  # The native container already handles display cutouts.
  if file.parent.name in ('shershen','petlya'):
   s=s.replace('</head>','<style>html:root{padding:0}</style></head>')
@@ -35,7 +38,7 @@ for file in dest.rglob('*.html'):
   s=s.replace('«Установить» добавит Rejar Box на главный экран. После первого открытия игры работают без интернета.', 'Все игры входят в приложение. Системная кнопка «Назад» возвращает в библиотеку после подтверждения.')
   s=s.replace('<p><a href="transfer.html">','<p><a href="/updates">Обновления</a></p><p><a href="transfer.html">')
   s=s.replace('if(!navigator.onLine', 'if(false').replace('navigator.onLine ?', 'true ?')
-  s=s.replace('<button class="tool" id="sound">','<a class="tool" href="transfer.html" title="Перенос сохранений" aria-label="Перенос сохранений"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v13m-4-4 4 4 4-4M18 20V7m-4 4 4-4 4 4"/></svg></a><button class="tool" id="sound">')
+  s=s.replace('<button class="tool" id="sound">','<a class="tool" href="transfer.html" title="Облачные сохранения" aria-label="Перенос сохранений"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 4v13m-4-4 4 4 4-4M18 20V7m-4 4 4-4 4 4"/></svg></a><button class="tool" id="sound">')
  if file.parent.name=='strazha':
   s=s.replace('let last=0,acc=0;', (extras/'menu.js').read_text()+'\nwindow.pauseGame=suspend;\nlet last=0,acc=0;')
   s=s.replace('update();acc-=1000/60;}draw();','update();acc-=1000/60;}draw();padCursor();')

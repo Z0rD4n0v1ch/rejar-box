@@ -1,0 +1,91 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rejar Box · Сохранения</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:520px;padding:32px 20px;background:#101116;color:#f4f4f7;font:16px/1.5 system-ui,sans-serif}
+a,small{color:#c0fa55;font-weight:bold}h1{font-size:27px;margin:26px 0 12px}p{color:#c1c3ce}button{border:none;background:#c0fa55;color:#101116;font:700 16px system-ui;padding:15px;margin:6px 0;width:100%;border-radius:11px}
+section{margin:20px 0;background:#1d2029;border-radius:16px;padding:16px}#load,#cancel{background:#373944;color:white}#msg{color:#ffd592}
+
+#cloud{background:linear-gradient(135deg,#202c35,#191e29);border:1px solid #384752}
+#cloud h2{font-size:21px;margin:6px 0}#cloud p{font-size:15px;margin:8px 0 12px}
+#cloud button{padding:13px 10px;border-radius:12px;cursor:pointer}
+#cloud button.alt{background:#353f50;color:#fff}
+#cloud button:disabled{opacity:.55}
+#cloud label{display:flex;align-items:center;gap:10px;padding:12px 0;font-weight:bold}
+#cloud input{width:20px;height:20px;accent-color:#c0fa55}
+#cloudStatus{color:#ffdc91;white-space:pre-line}
+#remote,#present{white-space:pre-line}
+#cloud hr{border:0;border-top:1px solid #42505d;margin:15px 0}
+#cloud button.quiet{background:transparent;color:#c3d5e6;font-size:14px}
+</style><link rel="stylesheet" href="hub/fonts.css"><script src="hub/device.js"></script><script defer src="hub/cloud.js"></script></head><body>
+<a href="./">‹ REJAR BOX</a><h1>Сохранения</h1>
+<section id="cloud" hidden>
+<small>REJAR BOX　/　ОБЛАКО</small>
+<h2>Прогресс на другом устройстве</h2>
+<p id="cloudHelp">Выбери облачный диск в системном окне. На первом телефоне создай файл, на втором открой тот же файл. В папке «Загрузки» копия останется только на телефоне.</p>
+<p id="cloudStatus" role="status"></p>
+<div id="connected" hidden>
+<p id="remote"></p>
+<label><input id="auto" type="checkbox">Автоматически обновлять копию</label>
+<button id="push">Сохранить в облако</button>
+<button id="pull" class="alt">Восстановить на телефоне</button>
+<button id="retry" class="alt">Проверить копию</button>
+<button id="unlink" class="quiet">Отключить файл</button>
+</div>
+<div id="linkFile"><button id="create">Создать облачную копию</button>
+<button id="open" class="alt">Открыть существующую копию</button></div>
+<div id="review" hidden><hr><p id="question"></p><button id="yes">Подтвердить</button><button id="no" class="alt">Отмена</button></div>
+<button id="undo" class="alt" hidden>Вернуть локальную копию</button>
+<p>Файл содержит прогресс и настройки трёх игр. Выбирай личную папку с доступом на чтение и запись. Дождись синхронизации диска перед сменой устройства.</p>
+</section>
+<h2>Перенос вручную</h2>
+<p>Сохрани прогресс и настройки в файл JSON. На другом устройстве выбери этот файл и проверь список игр перед заменой.</p>
+<section><small>НА ЭТОМ УСТРОЙСТВЕ</small><p id="present"></p>
+<button id="save">Экспортировать</button><button id="load">Выбрать файл</button>
+<input hidden id="file" type="file" accept=".json,application/json"></section>
+<section hidden id="check"><small>ИЗ ФАЙЛА</small><p id="summary"></p><p>Записи с совпадающими именами будут заменены. Перед этим сохрани текущий прогресс отдельным файлом.</p>
+<button id="apply">Подтвердить импорт</button><button id="cancel">Отмена</button></section>
+<p id="msg" role="status"></p>
+<script src="hub/save-data.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const app=location.hostname==='appassets.androidplatform.net';
+const {current,describe,decode}=RBSave;
+function refresh(){$('present').textContent=describe(current())}
+function backupText(){
+ const data=current();
+ return Object.keys(data).length?JSON.stringify({format:'RejarBox',version:1,data}):null;
+}
+let pending=null;
+function reset(){pending=null;$('check').hidden=true;$('msg').textContent=''}
+function preview(text){
+ reset();
+ try{
+  const {data}=decode(text);
+  pending=data;$('summary').textContent=describe(data);$('check').hidden=false;$('check').scrollIntoView();
+ }catch(e){$('msg').textContent='Файл не распознан. Выбери экспорт Rejar Box.'}
+}
+function previewFile(base64){preview(new TextDecoder().decode(Uint8Array.from(atob(base64),c=>c.charCodeAt(0))))}
+$('cancel').onclick=reset;
+$('apply').onclick=()=>{
+ if(!pending)return;
+ const before=current();
+ try{
+  for(const [k,v] of Object.entries(pending))localStorage.setItem(k,v);
+  refresh();reset();$('msg').textContent='Готово. Вернись в библиотеку, чтобы увидеть прогресс.';
+ }catch(e){
+  for(const k in pending)localStorage.removeItem(k);
+  for(const [k,v] of Object.entries(before))localStorage.setItem(k,v);
+  reset();$('msg').textContent='Не удалось записать данные. Проверь свободное место.';
+ }
+};
+$('save').onclick=()=>{
+ const text=backupText();if(!text){$('msg').textContent='На этом адресе пока нет сохранений.';return}
+ if(app){location.href='/export';return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download='RejarBox.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+};
+$('load').onclick=()=>{reset();if(app)location.href='/import';else $('file').click()};
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;if(f.size<=2097152)preview(await f.text());else $('msg').textContent='Файл больше 2 МБ.';$('file').value=''};
+refresh();
+</script></body></html>

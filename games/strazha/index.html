@@ -19,7 +19,7 @@ html,body{height:100%;margin:0;background:var(--bg);overflow:hidden;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #cv{display:block;width:100%;height:100%;touch-action:none;outline:none}
 </style>
-</head><body>
+<script defer src="../../hub/activity.js"></script><script defer src="../../hub/pad.js"></script></head><body>
 <canvas id="cv" tabindex="0" aria-label="Ночная стража"></canvas>
 <script>
 (()=>{
@@ -3367,9 +3367,43 @@ function draw(){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#000';ctx.fillRect(
   drawAchToast();}
 let last=0,acc=0;function loop(ts){requestAnimationFrame(loop);if(!last)last=ts;const dt=ts-last;acc+=Math.min(100,dt);last=ts;
   if(QL.auto&&ST.scene==='game'&&dt>0&&dt<200&&!document.hidden){QL.sum+=dt;if(++QL.n>=150){const avg=QL.sum/QL.n;QL.n=0;QL.sum=0;if(avg>21&&QL.q<2){QL.q++;layout();}}}
-  while(acc>=1000/60){update();acc-=1000/60;}draw();}
+  while(acc>=1000/60){update();acc-=1000/60;}draw();window.rbPad?.draw(ctx);}
 layout();requestAnimationFrame(loop);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+window.rbGame={
+ wake:auInit,lost:suspend,
+ menu(){
+   if(ST.dlg||ST.modal==='credits'||ST.scene==='act'||(ST.scene==='game'&&!ST.modal)||ST.menu==='map'&&ST.scene==='title')return null;
+   return {id:[ST.scene,ST.menu,ST.modal].join('/'),items:UI.filter(b=>b.fn)};
+ },
+ special(c){
+   if(ST.scene==='title'&&ST.menu==='map'){
+     if(c==='ArrowUp'||c==='ArrowDown'){
+       const options=[null,...SIDE.filter(sideOpen).map(s=>s.id)];
+       if(options.length>1){
+         MAP.side=options[(options.indexOf(MAP.side)+(c==='ArrowUp'?-1:1)+options.length)%options.length];
+         mapCenterOn(MAP.sel);return true;
+       }
+     }
+     if(c==='KeyJ'){ST.menu='shop';return true}
+     if(c==='KeyL'){achPage=0;ST.menu='ach';return true}
+     if(c==='KeyI'||c==='KeyQ'){mapSelect(clamp(MAP.sel+(c==='KeyI'?-5:5),1,15));return true}
+   }
+   if(!['KeyK','Escape','Back'].includes(c))return false;
+   if(ST.scene==='title'){
+     if(ST.menu==='main')goHub();
+     else if(ST.menu==='codex')CX.back();
+     else ST.menu=['shop','ach'].includes(ST.menu)?'map':'main';
+     return true;
+   }
+   if(ST.modal==='controls'||ST.modal==='exitBox'||ST.modal==='exitMenu'){ST.modal='pause';return true}
+   if(ST.modal==='codex'){CX.back();return true}
+   if(ST.modal==='pause'){togglePause();return true}
+   return false;
+ },
+ map:c=>c==='Back'?'Escape':c==='KeyI'?(ST.dlg?'KeyF':'KeyL'):c
+};
 window.__strazha={get P(){return P},pairTargets,ilyaFrame,AU,TB,TL,get TCUR(){return TCUR},get L(){return L},get G(){return G},ST,IN,K,startMission,step:n=>{for(let i=0;i<(n||1);i++)update();},dlgNext,restoreCP,SAVE,tile,MISSIONS,nextWeapon,mapZoom,ACH,ach,useWhistle,finishMission,startSide,UPG,CODEX,buyUpg,CX,MAP,mapOpen,playMission,showAct,ACTS,get ACT(){return ST.act},dialog,QL,get TRKNOW(){return TCUR&&TCUR.k},get TBK(){return Object.keys(TB)},AU};
 })();
 

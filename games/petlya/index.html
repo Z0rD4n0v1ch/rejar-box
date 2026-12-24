@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
-</head><body style="margin:0">
+<script defer src="../../hub/activity.js"></script><script defer src="../../hub/pad.js"></script></head><body style="margin:0">
 <title>Петля прилива</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Russo+One&family=PT+Mono&display=swap">
@@ -3299,6 +3299,7 @@ function drawMG(){
     panel(W/2-76,42,152,16,'rgba(6,24,35,.82)','#809a92');
     txt(help,W/2,53,8,'#fff4d6','center');ctx.restore();
   }
+  drawPadAim();
   UI.push({x:0,y:40,w:W,h:H-40,act:null,mg:true});
 }
 /* ================= МИСТИКА: часы 17:42, рация, вспышки времени, шёпот, вещи из будущего, воспоминания, туман ================= */
@@ -4308,9 +4309,49 @@ function render(){
 let last=performance.now(),acc=0;
 function frame(now){acc+=Math.min(100,now-last);last=now;
   while(acc>=1000/60){update();acc-=1000/60;}
-  render();requestAnimationFrame(frame);}
+  render();window.rbPad?.draw(ctx);requestAnimationFrame(frame);}
 loadArt();layout();requestAnimationFrame(frame);
 if('serviceWorker' in navigator&&window.isSecureContext&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+let aimRound=null,aimX,aimY;
+function drawPadAim(){
+ const pad=window.rbPad;
+ if(!pad?.show()||!MG)return;
+ if(aimRound!==MG){aimRound=MG;aimX=W/2;aimY=H*.65}
+ const dt=performance.now(),step=Math.min(5,(dt-(drawPadAim.last||dt))*.19);
+ drawPadAim.last=dt;
+ aimX=clamp(aimX+step*(pad.down('ArrowRight')-pad.down('ArrowLeft')),6,W-6);
+ aimY=MG.k==='bow'?MG.tg.y:clamp(aimY+step*(pad.down('ArrowDown')-pad.down('ArrowUp')),40,H-4);
+ ctx.save();ctx.beginPath();ctx.arc(aimX,aimY,8,0,Math.PI*2);
+ ctx.moveTo(aimX-11,aimY);ctx.lineTo(aimX+11,aimY);ctx.moveTo(aimX,aimY-11);ctx.lineTo(aimX,aimY+11);
+ ctx.strokeStyle='#071a24';ctx.lineWidth=3;ctx.stroke();ctx.strokeStyle='#f6ff90';ctx.lineWidth=1;ctx.stroke();ctx.restore();
+}
+window.rbGame={
+ wake(){auInit();ST.kbd=false},lost(){if(ST.scene==='play'&&!ST.modal)openPause()},
+ menu(){
+   if(ST.scene==='play'&&(!ST.modal||['mg','dlg','history','camp','sleep'].includes(ST.modal)))return null;
+   return {id:[ST.scene,ST.modal,ST.confirm,ST.ach,ST.bagTab].join('/'),items:UI.filter(b=>b.act),initial:ST.confirm?1:0};
+ },
+ special(c){
+   if(ST.modal==='mg'){
+     if(['Space','KeyJ','KeyQ'].includes(c))mgTap(aimRound===MG?aimX:W/2,aimRound===MG?aimY:H*.65);
+     return true;
+   }
+   if(ST.modal==='bag'&&c==='KeyL'){ST.modal=null;return true}
+   if(ST.modal==='bag'&&(c==='KeyI'||c==='KeyQ')){
+     UI[(ST.bagTab+(c==='KeyI'?4:1))%5]?.act();return true;
+   }
+   if(!['KeyK','Back','Escape'].includes(c))return false;
+   if(ST.scene==='title'){
+     if(ST.confirm)ST.confirm=0;else if(ST.ach)ST.ach=0;else goHub();return true
+   }
+   if(ST.modal==='history'){leaveLog();return true}
+   if(['ach','cfg'].includes(ST.modal)){ST.modal='pause';return true}
+   if(['pause','bag','code'].includes(ST.modal)){ST.modal=null;return true}
+   return !!ST.modal;
+ },
+ map:c=>({KeyK:'Escape',Back:'Escape',KeyL:'KeyI',KeyQ:'Space'}[c]||(c==='KeyI'&&ST.modal==='dlg'?'KeyH':c))
+};
 window.__petlya={get S(){return S},G,ST,get Z(){return Z},startGame,changeZone,keys,inp,step(n){for(let i=0;i<n;i++)update();},render,talkTo,findNear,doAction,eat,get UI(){return UI},get CH(){return CH},get geo(){return {W,H,SC,OX,OY}},fireAction,tryCode,openCode,dbgStory:storyEvent,pickTrack,AU,replayFinale,get UI(){return UI},mapTravel,mgTap,get MG(){return MG}};
 })();
 </script>
