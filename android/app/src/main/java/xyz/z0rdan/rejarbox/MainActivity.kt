@@ -26,6 +26,7 @@ private const val LIMIT = 2 * 1024 * 1024
 
 class MainActivity : Activity() {
     private lateinit var web: WebView
+    private lateinit var cloud: CloudFile
     private var pendingExport: String? = null
     private var checked=false
     private var axes = emptySet<String>()
@@ -269,6 +270,8 @@ class MainActivity : Activity() {
                 if(ms in 1..120) (getSystemService(VIBRATOR_SERVICE) as Vibrator).vibrate(VibrationEffect.createOneShot(ms.toLong(),VibrationEffect.DEFAULT_AMPLITUDE))
             }
         },"RejarHaptic")
+        cloud=CloudFile(this,web)
+        web.addJavascriptInterface(cloud,"RBCloud")
         web.webChromeClient=WebChromeClient()
         web.webViewClient=object:WebViewClient(){
             override fun onPageStarted(view:WebView,url:String,favicon:android.graphics.Bitmap?){
@@ -289,6 +292,10 @@ class MainActivity : Activity() {
                 }
                 if(u.path=="/updates"){
                     if(req.isForMainFrame)updates()
+                    return true
+                }
+                if(u.path=="/cloud-new" || u.path=="/cloud-open"){
+                    if(req.isForMainFrame && req.hasGesture() && view.url==HOME+"transfer.html")cloud.choose(u.path=="/cloud-new")
                     return true
                 }
                 if(u.path=="/export" || u.path=="/import"){
@@ -329,6 +336,7 @@ class MainActivity : Activity() {
     }
     override fun onActivityResult(request:Int,result:Int,data:Intent?){
         super.onActivityResult(request,result,data)
+        if(cloud.result(request,result,data))return
         if(result!=RESULT_OK)return
         val uri=data?.data?:return
         if(uri.scheme!="content")return
@@ -397,5 +405,5 @@ class MainActivity : Activity() {
         web.onPause();web.pauseTimers();super.onPause()
     }
     override fun onResume(){super.onResume();web.resumeTimers();web.onResume();immersive()}
-    override fun onDestroy(){web.stopLoading();(web.parent as? ViewGroup)?.removeView(web);web.destroy();super.onDestroy()}
+    override fun onDestroy(){cloud.close();web.stopLoading();(web.parent as? ViewGroup)?.removeView(web);web.destroy();super.onDestroy()}
 }
